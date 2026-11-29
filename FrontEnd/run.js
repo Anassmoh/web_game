@@ -32,11 +32,10 @@ class Car {  //also in association with Game the main brain of the game
         this.keys = keys
         this.vx = 0;
         this.vy = 0;
-        this.radius = 18;
-
-       
-        
-    }
+        this.radius = 24;
+        this.height = 44.7;
+        this.width = 60;
+}
     
 
     drawit(ctx) {
@@ -95,54 +94,63 @@ class Car {  //also in association with Game the main brain of the game
 
 
 class Puck {
-    constructor(x, y, color){
+    constructor(game, x, y, radius, color, startAngle, endAngle){
+        this.game = game;
         this.x = x;
         this.y = y;
+        this.radius = radius;
         this.color = color;
-        this.radius = 12;
-        this.speedX = 0;
-        this.speedY = 0;
-
+        this.startAngle = startAngle;
+        this.endAngle = endAngle;
+        this.vx = 0;
+        this.vy = 0;
     }
 
-    draw_puck(ctx) {
+    draw_puck(ctx){
         ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI*2)
+        ctx.arc(this.x , this.y, this.radius, this.startAngle, this.endAngle);
         ctx.fillStyle = this.color;
         ctx.fill();
     }
 
-    checkCollision(player){
-        let dist_x = player.x - this.x;
-        let dist_y = player.y - this.y;
-        let distance = Math.hypot(dist_x, dist_y);
+    movePuck(){
+        for(const car of this.game.cars){
+            const dist_x = this.x - car.x;
+            const dist_y = this.y - car.y;
+            const dist_btwn = Math.hypot(dist_x, dist_y);
 
-        if (distance <= this.radius + player.radius)
-        {
-            //collision with car will be detected
-            let direction_x = -dist_x/distance; //minus side attached to let the puck move in opp. x-direction
-            let direction_y = -dist_y/distance; //minus side attached to let the puck move in opp. y-direction
+            if(dist_btwn > 0 && dist_btwn <= car.radius + this.radius){
+                //collison happens with left car
+                let normalX = dist_x / dist_btwn;
+                let normalY = dist_y / dist_btwn;
+                let touching_distance = this.radius + car.radius;
+                
+                // Positive means the car is moving toward the puck
+                const speedTowardPuck = car.vx * normalX + car.vy * normalY;
 
-            this.speedX = direction_x*5;//puck will move with 5 pixel per frame in x-direction
-            this.speedY = direction_y*5;//puck will move with 5 pixel per frame in y-direction
+                if (speedTowardPuck > 0) {
+                    this.vx = normalX * speedTowardPuck;
+                    this.vy = normalY * speedTowardPuck;
+                }
+                //updating location
+                this.x = car.x + normalX * touching_distance;
+                this.y = car.y + normalY * touching_distance;
+            }
+        }
+        //updating the location
+        if(Math.hypot(this.vx, this.vy) > 0.1){
+            this.x += this.vx;
+            this.y += this.vy;
 
-            console.log('Collision Detected'); //for testing purpose
-            console.log('Speed X:', this.speedX); //for testing purpose
-            console.log('Speed Y:', this.speedY); //for testing purpose
+            this.vx *= 0.99;
+            this.vy *= 0.99;
+        }
+        else if(Math.hypot(this.vx,this.vy) <= 0.1){
+            this.vy = 0;
+            this.vx = 0;
         }
     }
-    movePuck(){
-        this.x += this.speedX;
-        this.y += this.speedY;
-        console.log('New Speed X:', this.x); //for testing purpose
-        console.log('New Speed Y:', this.y); //for testing purpose
-    }
-
 }
-
-const puck = new Puck(512, 335, 'green')
-puck.draw_puck(ctx);
-puck.movePuck();
 
 class Rink {
 
@@ -164,18 +172,17 @@ class Game { // the main brain of the game takes the canvas dimension as paramet
         this.controller = new Controller(this) //calls these classes (nested)
         this.leftcar = new Car(this, 180, 335, 'red', 0, wasd)
         this.rightcar = new Car(this, 844, 335, 'lime', Math.PI, arrows)
+        this.cars = [this.leftcar, this.rightcar];
+        this.puck = new Puck(this, 512, 335, 12, 'grey', 0, Math.PI*2)
     }
     Render() {  //method to draw from game instead of the other subclasses
         this.leftcar.drawit(this.ctx)
         this.rightcar.drawit(this.ctx)
         this.leftcar.driveit()  //keeep rendering in new positions
         this.rightcar.driveit()
+        this.puck.draw_puck(this.ctx)
+        this.puck.movePuck()
     }
-
-
-        
-
-
 }
 
 const play = new Game(canvas.width, canvas.height, ctx)  //main code calling the class Game
