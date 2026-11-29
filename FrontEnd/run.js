@@ -123,18 +123,53 @@ class Puck {
         this.endAngle = endAngle;
         this.vx = 0;
         this.vy = 0;
+        this.image = new Image();
+        this.image.src = "./puck.png";
+        this.image.onload = () =>{ //on loading the img
+            console.log("puck img loaded");
+        };
+        this.image.onerror = () =>{ //on having error the img 
+            console.log("puck img failed to load");
+        };
+        this.angle = 0;
+        this.angularVelocity = 0;
+        this.bounce = 0.8;
+        
+
     }
 
-    draw_puck(ctx){
-        ctx.beginPath();
-        ctx.arc(this.x , this.y, this.radius, this.startAngle, this.endAngle);
-        ctx.fillStyle = this.color;
-        ctx.fill();
-    }
+    draw_puck(ctx) {
+        
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+
+        ctx.drawImage(
+            this.image,
+            -this.radius,
+            -this.radius,
+            this.radius*2,
+            this.radius*2
+        );
+
+        ctx.restore();
+}
 
     movePuck(){
+        //update the location first
         this.x += this.vx;
         this.y += this.vy;
+        
+        //angular angle
+        this.angle += this.angularVelocity;
+
+        //angular friction
+        this.angularVelocity *= 0.98;
+
+        //stop small rotations
+        if(Math.abs(this.angularVelocity)<0.001){
+            this.angularVelocity = 0;
+        }
 
         for(let i = 0; i < 8; i++){  //check if both cars are colliding with puck 
             for(const car of this.game.cars){ // it works for actual collision but for one car
@@ -149,7 +184,10 @@ class Puck {
                     const normalX = dist_x / dist_btwn;
                     const normalY = dist_y / dist_btwn;
                     const relavtiveSpeed = (car.vx - this.vx) * normalX + (car.vy - this.vy) * normalY;
-                    
+                    const tangentX = -normalY;
+                    const tangentY = normalX;
+                    const tangentSpeed = (car.vx - this.vx) * tangentX + (car.vy - this.vy) * tangentY;
+
                     if(dist_btwn === 0){//if dist betwn puck nd car is 0, 
                     //i.e. both are at same center then the puck will be moved to righ side
                     normalX = 1;
@@ -167,6 +205,9 @@ class Puck {
                     if(relavtiveSpeed >0 ){
                         const impulse = relavtiveSpeed * 1.5;
 
+                        //angular velocity
+                        this.angularVelocity -= (tangentSpeed / this.radius)*0.3;
+                        
                         //puck velocity
                         this.vx += normalX * impulse;
                         this.vy += normalY * impulse;
@@ -242,6 +283,9 @@ class Rink {
             {x1: gr,     y1: b,   x2: gr+d,     y2: b},
             {x1: gr+d,   y1: t,   x2: gr+d,     y2: b},
         ];
+
+        //puck to rink collsion 
+        this.bounce = 0.8;
     }
 
     // Drawing the court
@@ -391,6 +435,8 @@ class Game { // the main brain of the game takes the canvas dimension as paramet
     // 4. Puck movement and car-to-puck collision
     this.puck.movePuck();
 
+    // 5. Puck movement for puck-to-rink collision
+    this.rink.collide(this.puck, true);
 
     // DRAWING
 
