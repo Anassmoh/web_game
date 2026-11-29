@@ -57,6 +57,11 @@ class Car {
         this.x = x;
         this.y = y;
         this.angle = angle;
+
+        this.startX = x; // Sameer's update
+        this.startY = y; // Sameer's update
+        this.startAngle = angle; // Sameer's update
+
         this.keys = keys;
         this.vx = 0;
         this.vy = 0;
@@ -83,6 +88,15 @@ class Car {
             this.width,
             this.height
         );
+    }
+
+    // SAMEER'S CHANGES: CAR RESET SYSTEM 
+    reset() {
+    this.x = this.startX;
+    this.y = this.startY;
+    this.angle = this.startAngle;
+    this.vx = 0;
+    this.vy = 0;
     }
 
     driveit() {
@@ -355,7 +369,44 @@ class Rink {
 }
 
 class Score {
+    constructor() {
+        this.player1Score = 0;
+        this.player2Score = 0;
+    }
 
+    addPlayer1Score() {
+        this.player1Score++;
+    }
+
+    addPlayer2Score() {
+        this.player2Score++;
+    }
+
+    getScores() {
+        return {
+            player1: this.player1Score,
+            player2: this.player2Score
+        };
+    }
+
+    reset() {
+        this.player1Score = 0;
+        this.player2Score = 0;
+    }
+
+    draw(ctx, width) {
+    ctx.fillStyle = 'white';
+    ctx.font = '24px Arial';
+    ctx.textAlign = 'center';
+
+    const names = window.playerNames || {
+    player1: 'Player 1',
+    player2: 'Player 2'
+    };
+
+    ctx.fillText(`${names.player1}: ${this.player1Score}`, width / 2 - 100, 35);
+    ctx.fillText(`${names.player2}: ${this.player2Score}`, width / 2 + 100, 35);
+    }
 }
 
 class Booster {
@@ -370,6 +421,7 @@ class Game {
 
         this.controller = new Controller(this);
         this.rink = new Rink(this);
+        this.score = new Score();
 
         this.leftcar = new Car(this, 180, 335, 'left_car.png', 0, wasd);
         this.rightcar = new Car(this, 844, 335, 'right_car.png', Math.PI, arrows);
@@ -411,6 +463,12 @@ class Game {
         this.rightcar.vy += bounce_speed * unit_vector_y;
     }
 
+    // Sameer's update //
+    resetCars() {
+    this.leftcar.reset();
+    this.rightcar.reset();
+    }
+
     Render() {
         this.rink.drawCourt(this.ctx);
 
@@ -426,6 +484,10 @@ class Game {
         this.rink.drawOverlay(this.ctx);
 
         this.carCollision();
+
+
+        // Sameer's update
+        this.score.draw(this.ctx, this.width);
     }
 }
 
