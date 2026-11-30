@@ -69,7 +69,7 @@ class Car {
         this.height = 37.2;
         this.image = new Image();
         this.image.src = image;
-        this.radius = 20;
+        this.radius = this.width / 2;
         this.bounce = 0.2;
     }
 
@@ -144,52 +144,115 @@ class Car {
 }
 
 class Puck {
-    constructor(x, y, color) {
+    constructor(game, x, y, radius, color, startAngle, endAngle){
+        this.game = game;
         this.x = x;
         this.y = y;
         this.radius = radius;
         this.color = color;
-        this.radius = 12;
-        this.speedX = 0;
-        this.speedY = 0;
+        this.startAngle = startAngle;
+        this.endAngle = endAngle;
+        this.vx = 0;
+        this.vy = 0;
+        this.image = new Image();
+        this.image.src = "./puck.png";
+        this.image.onload = () =>{ //on loading the img
+            console.log("puck img loaded");
+        };
+        this.image.onerror = () =>{ //on having error the img 
+            console.log("puck img failed to load");
+        };
+        this.angle = 0;
+        this.angularVelocity = 0;
+        this.bounce = 0.8;
+        
+
     }
 
-    draw_puck(ctx){
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = this.color;
-        ctx.fill();
-    }
+    draw_puck(ctx) {
+        
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+
+        ctx.drawImage(
+            this.image,
+            -this.radius,
+            -this.radius,
+            this.radius*2,
+            this.radius*2
+        );
+
+        ctx.restore();
+}
 
     movePuck(){
-        for(const car of this.game.cars){
-            const dist_x = this.x - car.x;
-            const dist_y = this.y - car.y;
-            const dist_btwn = Math.hypot(dist_x, dist_y);
+        //update the location first
+        this.x += this.vx;
+        this.y += this.vy;
+        
+        //angular angle
+        this.angle += this.angularVelocity;
 
-            if(dist_btwn > 0 && dist_btwn <= car.radius + this.radius){
-                //collison happens with left car
-                let normalX = dist_x / dist_btwn;
-                let normalY = dist_y / dist_btwn;
-                let touching_distance = this.radius + car.radius;
-                
-                // Positive means the car is moving toward the puck
-                const speedTowardPuck = car.vx * normalX + car.vy * normalY;
+        //angular friction
+        this.angularVelocity *= 0.98;
 
-                if (speedTowardPuck > 0) {
-                    this.vx = normalX * speedTowardPuck;
-                    this.vy = normalY * speedTowardPuck;
+        //stop small rotations
+        if(Math.abs(this.angularVelocity)<0.001){
+            this.angularVelocity = 0;
+        }
+
+        for(let i = 0; i < 8; i++){  //check if both cars are colliding with puck 
+            for(const car of this.game.cars){ // it works for actual collision but for one car
+                const dist_x = this.x - car.x;
+                const dist_y = this.y - car.y;
+                const dist_btwn = Math.hypot(dist_x, dist_y);
+                const touchingDistance = this.radius + car.radius;
+                const overlap = touchingDistance - dist_btwn;
+
+                if(dist_btwn > 0 && dist_btwn <= touchingDistance){
+                    //collison happens with any car
+                    const normalX = dist_x / dist_btwn;
+                    const normalY = dist_y / dist_btwn;
+                    const relavtiveSpeed = (car.vx - this.vx) * normalX + (car.vy - this.vy) * normalY;
+                    const tangentX = -normalY;
+                    const tangentY = normalX;
+                    const tangentSpeed = (car.vx - this.vx) * tangentX + (car.vy - this.vy) * tangentY;
+
+                    if(dist_btwn === 0){//if dist betwn puck nd car is 0, 
+                    //i.e. both are at same center then the puck will be moved to righ side
+                    normalX = 1;
+                    normalY = 0;
                 }
-                //updating location
-                this.x = car.x + normalX * touching_distance;
-                this.y = car.y + normalY * touching_distance;
+                    //correction in puck position if they overlap
+                    this.x += normalX * overlap;
+                    this.y += normalY * overlap;
+
+                    //correction in car position if they overlap with puck
+                    car.x -= normalX * overlap;
+                    car.y -= normalY * overlap;
+
+
+                    if(relavtiveSpeed >0 ){
+                        const impulse = relavtiveSpeed * 1.5;
+
+                        //angular velocity
+                        this.angularVelocity -= (tangentSpeed / this.radius)*0.3;
+                        
+                        //puck velocity
+                        this.vx += normalX * impulse;
+                        this.vy += normalY * impulse;
+
+                        //car velocity
+                        car.vx -= normalX * impulse;
+                        car.vy -= normalY * impulse;
+
+                    }    
+                }
             }
         }
-        //updating the location
+        //apllying friction to puck
         if(Math.hypot(this.vx, this.vy) > 0.1){
-            this.x += this.vx;
-            this.y += this.vy;
-
             this.vx *= 0.99;
             this.vy *= 0.99;
         }
@@ -200,6 +263,7 @@ class Puck {
     }
 }
 
+// The rink is the court in which the players will play the  game
 class Rink {
     constructor(game) {
         this.game = game;
@@ -247,6 +311,9 @@ class Rink {
             { x1: gr, y1: b, x2: gr + d, y2: b },
             { x1: gr + d, y1: t, x2: gr + d, y2: b }
         ];
+
+        //puck to rink collsion 
+        this.bounce = 0.8;
     }
 
     drawCourt(ctx) {
@@ -426,13 +493,14 @@ class Game {
         this.width = width;
         this.height = height;
         this.ctx = ctx;
-
         this.controller = new Controller(this);
         this.rink = new Rink(this);
         this.score = new Score();
-
-        this.leftcar = new Car(this, 180, 335, 'left_car.png', 0, wasd);
-        this.rightcar = new Car(this, 844, 335, 'right_car.png', Math.PI, arrows);
+        this.leftcar = new Car(this, 180, 335, 'left_car.png', 0, wasd)
+        this.rightcar = new Car(this, 844, 335, 'right_car.png', Math.PI, arrows)
+        this.puck = new Puck(this, 512, 335, 24, 'black', 0, Math.PI*2)
+        this.cars = [this.leftcar, this.rightcar];
+        
     }
 
     carCollision() {
@@ -463,39 +531,81 @@ class Game {
             return;
         }
 
-        const bounce_speed = cartocarspeed * 0.9;
-
+        
+        const bounce_speed = cartocarspeed * 1.5;
         this.leftcar.vx -= bounce_speed * unit_vector_x;
         this.leftcar.vy -= bounce_speed * unit_vector_y;
         this.rightcar.vx += bounce_speed * unit_vector_x;
         this.rightcar.vy += bounce_speed * unit_vector_y;
     }
 
-    // Sameer's update //
-    resetCars() {
-    this.leftcar.reset();
-    this.rightcar.reset();
+    //Sameer's update
+    resetCars(){
+        this.leftcar.reset();
+        this.rightcar.reset();
     }
 
+  //method to draw from game instead of the other subclasses
     Render() {
-        this.rink.drawCourt(this.ctx);
 
-        this.leftcar.drawit(this.ctx);
-        this.rightcar.drawit(this.ctx);
+    // PHYSICS
 
-        this.leftcar.driveit();
-        this.rightcar.driveit();
+    // 1. Update car positions
+    this.leftcar.driveit();
+    this.rightcar.driveit();
 
-        this.rink.collide(this.leftcar);
-        this.rink.collide(this.rightcar);
+    // 2. Car collision with walls
+    this.rink.collide(this.leftcar);
+    this.rink.collide(this.rightcar);
 
-        this.rink.drawOverlay(this.ctx);
+    // 3. Car-to-car collision
+    this.carCollision();
 
-        this.carCollision();
+    // 4. Puck movement and car-to-puck collision
+    this.puck.movePuck();
 
+    // 5. Puck movement for puck-to-rink collision
+    this.rink.collide(this.puck, true);
+    
+    //5. Setting up GOAL LOGIC
+    const goal = this.rink.checkGoal(this.puck);
+        
+        //checking goal
+        if(goal === 'left'){
+            this.score.addPlayer2Score();
+        }
+        else if(goal === 'right'){
+            this.score.addPlayer1Score();
+        }
 
-        // Sameer's update
-        this.score.draw(this.ctx, this.width);
+        //reseting the puck ufo position
+        if(goal){
+            this.resetCars();
+
+            this.puck.x = 512;
+            this.puck.y = 335;
+            this.puck.vx = 0;
+            this.puck.vy = 0;
+            this.puck.angle = 0;
+            this.puck.angularVelocity = 0;
+        }
+    // DRAWING
+
+    // 5. Draw the background
+    this.rink.drawCourt(this.ctx);
+
+    // 6. Draw updated cars
+    this.leftcar.drawit(this.ctx);
+    this.rightcar.drawit(this.ctx);
+
+    // 7. Draw updated puck
+    this.puck.draw_puck(this.ctx);
+
+    // 8. Draw overlay on top
+    this.rink.drawOverlay(this.ctx);
+
+    // 9. Draw screenboard
+    this.score.draw(this.ctx, this.width);
     }
 }
 

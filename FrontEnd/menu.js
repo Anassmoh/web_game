@@ -19,49 +19,36 @@ function showScreen(screen) {
 
 // PLAY GAME
 document.getElementById('playButton').addEventListener('click', () => {
-
     showScreen(playerScreen);
-
 });
 
 // BACK TO MENU
 document.getElementById('backButton').addEventListener('click', () => {
-
     showScreen(mainMenu);
-
 });
 
 // LEADERBOARD
 document.getElementById('leaderboardButton').addEventListener('click', () => {
-
     showScreen(leaderboardScreen);
-
 });
 
 // BACK FROM LEADERBOARD
 document.getElementById('leaderboardBackButton').addEventListener('click', () => {
-
     showScreen(mainMenu);
-
 });
 
 // EXIT
 document.getElementById('exitButton').addEventListener('click', () => {
-
     showScreen(exitScreen);
-
 });
 
 // RETURN TO MENU
 document.getElementById('returnButton').addEventListener('click', () => {
-
     showScreen(mainMenu);
-
 });
 
 // START MATCH
 document.getElementById('beginButton').addEventListener('click', () => {
-
     const player1 = document.getElementById('player1Name').value.trim();
     const player2 = document.getElementById('player2Name').value.trim();
 
@@ -75,7 +62,5 @@ document.getElementById('beginButton').addEventListener('click', () => {
 
     // Start the game
     window.gameStarted = true;
-
     playerScreen.classList.add('hidden');
-
 });
