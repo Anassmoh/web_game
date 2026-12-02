@@ -8,8 +8,8 @@ canvas.height = 576;
 window.gameStarted = false;
 
 const frames = 8;
-const framesw = 430;
-const framesh = 320;
+const framesw = 362;
+const framesh = 280;
 const COURT_SRC = 'pitch.svg';
 const OVERLAY_SRC = 'overlay.svg';
 
@@ -66,10 +66,10 @@ class Car {
         this.vx = 0;
         this.vy = 0;
         this.width = 50;
-        this.height = 37.2;
+        this.height = (this.width * 280) /362;
         this.image = new Image();
         this.image.src = image;
-        this.radius = this.width / 2;
+        this.radius = (this.width / 2) - 6;
         this.bounce = 0.2;
     }
 
@@ -171,19 +171,13 @@ class Puck {
 
     draw_puck(ctx) {
         
-        ctx.save();
-        ctx.translate(this.x, this.y);
-        ctx.rotate(this.angle);
-
         ctx.drawImage(
-            this.image,
-            -this.radius,
-            -this.radius,
-            this.radius*2,
-            this.radius*2
-        );
-
-        ctx.restore();
+        this.image,
+        this.x - this.radius,
+        this.y - this.radius,
+        this.radius * 2,
+        this.radius * 2
+    );
 }
 
     movePuck(){
@@ -498,7 +492,7 @@ class Game {
         this.score = new Score();
         this.leftcar = new Car(this, 180, 335, 'left_car.png', 0, wasd)
         this.rightcar = new Car(this, 844, 335, 'right_car.png', Math.PI, arrows)
-        this.puck = new Puck(this, 512, 335, 24, 'black', 0, Math.PI*2)
+        this.puck = new Puck(this, 512, 335, 10, 'black', 0, Math.PI*2)
         this.cars = [this.leftcar, this.rightcar];
         
     }
