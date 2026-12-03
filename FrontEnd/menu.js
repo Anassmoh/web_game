@@ -1,7 +1,7 @@
 'use strict';
 
 // Get all screens
-const mainMenu = document.getElementById('mainMenu');
+const mainMenu = document.getElementById('mainMenu'); 
 const playerScreen = document.getElementById('playerScreen');
 const leaderboardScreen = document.getElementById('leaderboardScreen');
 const exitScreen = document.getElementById('exitScreen');

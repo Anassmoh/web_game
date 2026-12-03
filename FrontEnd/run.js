@@ -1,141 +1,149 @@
 'use strict';
 
-const canvas = document.getElementById('canvas1');
-const ctx = canvas.getContext('2d');
+const canvas = document.getElementById('canvas1');  // Selects the canvas 1024X576
+const ctx = canvas.getContext('2d');  // Calls the built-in 2D method to draw.. 
 canvas.width = 1024;
 canvas.height = 576;
 
-window.gameStarted = false;
+window.gameStarted = false; //Proprety added to window object, main menu displayed if false.
 
-const frames = 8;
-const framesw = 362;
-const framesh = 280;
-const COURT_SRC = 'pitch.png';
-const OVERLAY_SRC = 'overlay.svg';
+const frames = 8;  // 8 frames of the car 45x8=360 degrees, sprite file size is 2896X280
+const frames_w = 362; // Its width, Each frame is 362X280 
+const frames_h = 280; //its Height
+const rink = 'rink.png'; // The rink surface
+const arena_boards = 'arena_boards.svg'; // The dashers bordering the rink as an overlay. 
 
-function loadImage(src) {
-    const img = new Image();
-    img.ready = false;
-    img.onload = () => { img.ready = true; };
-    img.onerror = () => console.error('Could not load image:', src);
+function loadImage(src) { // Verifies that image resources are fetched, and returns the object img
+    const img = new Image(); //Built-in web API that creates an image object
+    img.ready = false;  //proprety added to this object
+    img.onload = () => { img.ready = true; }; // Event handler 'load', changed proprety to true
+    img.onerror = () => console.error('Could not load image:', src); //Print in console if unable to fetch. 
     img.src = src;
-    return img;
-}
+    return img; //This function is a good practice often used to fetch img B in case img A is 404
+} // it will not effect the game though.
 
-const arrows = {
-    left: 'ArrowLeft',
-    right: 'ArrowRight',
-    gas: 'ArrowUp',
-    reverse: 'ArrowDown'
+const arrows = {  // Set of keys to identify the right car in the Car class (ToLowerCase)
+    left: 'arrowleft',
+    right: 'arrowright',
+    gas: 'arrowup',
+    reverse: 'arrowdown'
 };
 
-const wasd = {
+const wasd = {  // Set of keys to identify the left car in the Car class (ToLowerCase)
     left: 'a',
     right: 'd',
     gas: 'w',
     reverse: 's'
 };
 
-class Controller {
+class Controller {    // Adds the name the value of pressed key in the key object
     constructor(game) {
-        this.game = game;
-        this.game.key = {};
+        this.game = game; // Takes the Class Game as parametre, (assosiation)
+        this.game.key = {}; // So values are stored in Game class.
 
-        window.addEventListener('keydown', e => {
-            this.game.key[e.key.toLowerCase()] = true;
+        window.addEventListener('keydown', e => {  // Adds the name of the event, pressed key
+            this.game.key[e.key.toLowerCase()] = true;  // And gives it value "true"
         });
 
-        window.addEventListener('keyup', e => {
-            this.game.key[e.key.toLowerCase()] = false;
+        window.addEventListener('keyup', e => {  // finds the name of the event, released key
+            this.game.key[e.key.toLowerCase()] = false; // And changes its value to "false"
         });
     }
 }
 
-class Car {
-    constructor(game, x, y, image, angle, keys) {
-        this.game = game;
-        this.x = x;
-        this.y = y;
-        this.angle = angle;
+class Car {   //  Class for both cars, keys parametre is the identifier whether right or left
+    constructor(game, x, y, sprite, angle, keys) { //Take Game class, position (x,y), sprite, angle and keys object.
+        this.game = game;  // In assosiation with Game class.
+        this.x = x; //Horizontal axis
+        this.y = y; //Vertical axis
+        this.angle = angle; // Angle [0-2PI]
 
-        this.startX = x; // Sameer's update
-        this.startY = y; // Sameer's update
-        this.startAngle = angle; // Sameer's update
+        this.respawn_x = x; // Constant respawn horizontal position
+        this.respawn_y = y; // Constant respawn vertical position
+        this.respawn_angle = angle; // Constant respawn angle
 
-        this.keys = keys;
-        this.vx = 0;
-        this.vy = 0;
-        this.width = 50;
-        this.height = (this.width * 280) /362;
-        this.image = new Image();
-        this.image.src = image;
-        this.radius = (this.width / 2) - 6;
-        this.bounce = 0.2;
+        this.keys = keys; //Key object identifies which car is concerned wasd object or arraw object
+        this.vx = 0; // horizontal speed unit is (pixel per frame)
+        this.vy = 0; // vertical speed (pixel per frame)
+        this.width = 50; // width of the car image
+        this.height = (this.width * 280) /362; //Car image height, matches the OG image size 362X280 
+        this.sprite = new Image(); // Built-in web API that creates an image object
+        this.sprite.src = sprite; // Gives it a path
+        this.radius = this.width * 0.4; // Car radius, smaller then half the width (for bouncing visuals) 
+        this.bounce = 0.2; // Constant value reponsible for Car to Car bouncing off.
     }
 
     drawit(ctx) {
-        const a = ((this.angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-        const frame = Math.round(a / ((Math.PI * 2) / frames)) % frames;
+        /*Angle keeps being added or substacted, the first formula, round it between ]-2PI;2PI[
+         then turns it into a positive number, then rounds it again so angle is [0;2PI].
+         this will help sync the relevant car frame with the driving angle.
+         the second formula devides the angle by PI/4 (radiant of 45degree) and returns
+         a number from 0 to 7 (8 frames in totsl) */
+        const zeroto2PI = ((this.angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const frame = Math.round(zeroto2PI / ((Math.PI * 2) / frames)) % frames;
 
-        ctx.drawImage(
-            this.image,
-            frame * framesw,
-            0,
-            framesw,
-            framesh,
-            this.x - this.width / 2,
-            this.y - this.height / 2,
-            this.width,
-            this.height
+        ctx.drawImage( //Built-in canvas method to cut, crop, position, resize and render images.
+            this.sprite, // What to draw
+            frame * frames_w, //where to cut vertically, 8 cuts
+            0, //where to cut horizontally, 0 since it frames are next to eachother in a row
+            frames_w, //How much to crop horizontally
+            frames_h, //How much to crop vertically
+            this.x - this.width / 2, // Where to draw horizontally , centered
+            this.y - this.height / 2, // Where to draw vertically, centered
+            this.width, // What size the drawing should be horizontally
+            this.height // What size the drawing should be vertically
         );
     }
 
-    // SAMEER'S CHANGES: CAR RESET SYSTEM 
-    reset() {
-    this.x = this.startX;
-    this.y = this.startY;
-    this.angle = this.startAngle;
+    respawn() {//Respawns cars when scoring, sets positions, angles and speeds to initial value.
+    
+    this.x = this.respawn_x; 
+    this.y = this.respawn_y;
+    this.angle = this.respawn_angle;
     this.vx = 0;
     this.vy = 0;
     }
 
-    driveit() {
-        const key = this.game.key;
+    driveit() {//Keys object proprety changes angle and speeds, both effect then on positions.
 
-        if (key[this.keys.right]) {
-            this.angle += 0.07;
+        const key = this.game.key; //stores the object into key variable
+
+        if (key[this.keys.right]) {  //if 'arrowright' or 'd' depending on the parametre called.
+            this.angle += 0.07; // Effect the radiant
         }
 
         if (key[this.keys.left]) {
             this.angle -= 0.07;
         }
 
-        const cosinus = Math.cos(this.angle);
+        const cosinus = Math.cos(this.angle); //Cosine of angle, takes value in radiant in javascript
         const sinus = Math.sin(this.angle);
 
         if (key[this.keys.gas]) {
-            this.vx += cosinus * 0.09;
-            this.vy += sinus * 0.09;
+            this.vx += cosinus * 0.09; //if angle is 90 cosinus is 0, speed of x is 0
+            this.vy += sinus * 0.09;  //if angle is 45 cosinus=sinus speedof x and speed of y are same
         }
 
-        if (key[this.keys.reverse]) {
+        if (key[this.keys.reverse]) { //opposite of gas with smaller constant 
             this.vx -= cosinus * 0.07;
             this.vy -= sinus * 0.07;
         }
 
-        const offgas = this.vx * cosinus + this.vy * sinus;
+        const offgas = this.vx * cosinus + this.vy * sinus; /*stores the combined speed into 1 value
+        so the cars will turn even if (if (key[this.keys.gas])) is not true, otherwise car rotates
+        without turning if gas is not held*/
 
-        this.vx += (cosinus * offgas - this.vx) * 0.1;
-        this.vy += (sinus * offgas - this.vy) * 0.1;
+        this.vx += (cosinus * offgas - this.vx) * 0.1; //Enables the car to turn while sliding
+        this.vy += (sinus * offgas - this.vy) * 0.1; //By giving values to vx and vy offgas
 
-        this.x += this.vx;
-        this.y += this.vy;
+        this.x += this.vx; //Position change per frame adds value of vx each frame
+        this.y += this.vy; //Position change per frame adds value of vy each frame
 
-        this.vx *= 0.98;
+        this.vx *= 0.98; // shrinks both speeds 98% each frame
         this.vy *= 0.98;
 
-        if (Math.hypot(this.vx, this.vy) < 0.03) {
-            this.vx = 0;
+        if (Math.hypot(this.vx, this.vy) < 0.03) {//0.98*x will never hit 0 without this IF statement
+            this.vx = 0; // So if hypothenus is too small, set the speeds to 0
             this.vy = 0;
         }
 
@@ -275,8 +283,8 @@ class Rink {
         this.offsetY = game.height - 20 - this.height;
         this.overlayY = game.height - 20 - this.overlayHeight;
 
-        this.courtImg = loadImage(COURT_SRC);
-        this.overlayImg = loadImage(OVERLAY_SRC);
+        this.courtImg = loadImage(rink);
+        this.overlayImg = loadImage(arena_boards);
 
         this.goalTop = this.offsetY + 185;
         this.goalBottom = this.goalTop + this.goalWidth;
@@ -419,7 +427,7 @@ class Score {
         };
     }
 
-    reset() {
+    respawn() {
         this.player1Score = 0;
         this.player2Score = 0;
     }
@@ -492,6 +500,7 @@ class Game {
         this.leftcar.vy -= bounce_speed * unit_vector_y;
         this.rightcar.vx += bounce_speed * unit_vector_x;
         this.rightcar.vy += bounce_speed * unit_vector_y;
+        //fetch("/api/collision/car1/car2")
     }
 
     //Sameer's update
