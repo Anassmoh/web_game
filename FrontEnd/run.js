@@ -10,7 +10,7 @@ window.gameStarted = false;
 const frames = 8;
 const framesw = 362;
 const framesh = 280;
-const COURT_SRC = 'pitch.svg';
+const COURT_SRC = 'pitch.png';
 const OVERLAY_SRC = 'overlay.svg';
 
 function loadImage(src) {
@@ -42,11 +42,11 @@ class Controller {
         this.game.key = {};
 
         window.addEventListener('keydown', e => {
-            this.game.key[e.key] = true;
+            this.game.key[e.key.toLowerCase()] = true;
         });
 
         window.addEventListener('keyup', e => {
-            this.game.key[e.key] = false;
+            this.game.key[e.key.toLowerCase()] = false;
         });
     }
 }
@@ -268,8 +268,8 @@ class Rink {
         this.frontWall = 30;
 
         this.goalLineX = 60;
-        this.goalWidth = 120;
-        this.goalDepth = 40;
+        this.goalWidth = 92;
+        this.goalDepth = 33;
 
         this.offsetX = (game.width - this.width) / 2;
         this.offsetY = game.height - 20 - this.height;
@@ -278,7 +278,7 @@ class Rink {
         this.courtImg = loadImage(COURT_SRC);
         this.overlayImg = loadImage(OVERLAY_SRC);
 
-        this.goalTop = this.offsetY + (this.height - this.goalWidth) / 2;
+        this.goalTop = this.offsetY + 185;
         this.goalBottom = this.goalTop + this.goalWidth;
 
         this.floorLeft = this.offsetX + this.goalLineX;
@@ -289,22 +289,20 @@ class Rink {
         const d = this.goalDepth;
         const t = this.goalTop;
         const b = this.goalBottom;
-        const fb = this.floorBottom;
         const gl = this.floorLeft;
         const gr = this.floorRight;
 
         this.walls = [
-            { x1: gl, y1: this.floorTop, x2: gl, y2: t },
-            { x1: gl, y1: b, x2: gl, y2: fb },
-            { x1: gr, y1: this.floorTop, x2: gr, y2: t },
-            { x1: gr, y1: b, x2: gr, y2: fb },
-            { x1: gl, y1: t, x2: gl - d, y2: t },
-            { x1: gl, y1: b, x2: gl - d, y2: b },
-            { x1: gl - d, y1: t, x2: gl - d, y2: b },
-            { x1: gr, y1: t, x2: gr + d, y2: t },
-            { x1: gr, y1: b, x2: gr + d, y2: b },
-            { x1: gr + d, y1: t, x2: gr + d, y2: b }
-        ];
+        
+        { x1: gl, y1: t, x2: gl + d, y2: t },  
+        { x1: gl, y1: b, x2: gl + d, y2: b },   
+        { x1: gl, y1: t, x2: gl,     y2: b },   
+
+        // right net
+        { x1: gr, y1: t, x2: gr - d, y2: t },
+        { x1: gr, y1: b, x2: gr - d, y2: b },
+        { x1: gr, y1: t, x2: gr,     y2: b }
+    ];
 
         //puck to rink collsion 
         this.bounce = 0.8;
@@ -343,46 +341,19 @@ class Rink {
         }
     }
 
-    collide(obj, enterNet = false) {
-        const or = obj.radius;
+    collide(obj) {
+    const or = obj.radius;
 
-        if (enterNet) {
-            this.collideWalls(obj);
+    this.collideWalls(obj);                      
 
-            const minX = this.floorLeft - this.goalDepth + or;
-            const maxX = this.floorRight + this.goalDepth - or;
+    const left  = this.offsetX + or;             
+    const right = this.offsetX + this.width - or;
+    if (obj.x < left)  { obj.x = left;  this.bounceOff(obj, 1, 0); }
+    if (obj.x > right) { obj.x = right; this.bounceOff(obj, -1, 0); }
 
-            if (obj.x < minX) {
-                obj.x = minX;
-                this.bounceOff(obj, 1, 0);
-            }
-
-            if (obj.x > maxX) {
-                obj.x = maxX;
-                this.bounceOff(obj, -1, 0);
-            }
-        } else {
-            if (obj.x < this.floorLeft + or) {
-                obj.x = this.floorLeft + or;
-                this.bounceOff(obj, 1, 0);
-            }
-
-            if (obj.x > this.floorRight - or) {
-                obj.x = this.floorRight - or;
-                this.bounceOff(obj, -1, 0);
-            }
-        }
-
-        if (obj.y < this.floorTop + or) {
-            obj.y = this.floorTop + or;
-            this.bounceOff(obj, 0, 1);
-        }
-
-        if (obj.y > this.floorBottom - or) {
-            obj.y = this.floorBottom - or;
-            this.bounceOff(obj, 0, -1);
-        }
-    }
+    if (obj.y < this.floorTop + or)    { obj.y = this.floorTop + or;    this.bounceOff(obj, 0, 1); }
+    if (obj.y > this.floorBottom - or) { obj.y = this.floorBottom - or; this.bounceOff(obj, 0, -1); }
+}
 
     collideWalls(obj) {
         const or = obj.radius;
@@ -419,20 +390,10 @@ class Rink {
     }
 
     checkGoal(puck) {
-        if (puck.y < this.goalTop || puck.y > this.goalBottom) {
-            return null;
-        }
 
-        if (puck.x < this.floorLeft && puck.x > this.floorLeft - this.goalDepth) {
-            return 'left';
-        }
-
-        const rx = this.floorRight;
-
-        if (puck.x > rx && puck.x < rx + this.goalDepth) {
-            return 'right';
-        }
-
+        if (puck.y < this.goalTop || puck.y > this.goalBottom) return null;
+        if (puck.x > this.floorLeft && puck.x < this.floorLeft + this.goalDepth) return 'left';
+        if (puck.x < this.floorRight && puck.x > this.floorRight - this.goalDepth) return 'right';
         return null;
     }
 }
@@ -559,7 +520,7 @@ class Game {
     this.puck.movePuck();
 
     // 5. Puck movement for puck-to-rink collision
-    this.rink.collide(this.puck, true);
+    this.rink.collide(this.puck);
     
     //5. Setting up GOAL LOGIC
     const goal = this.rink.checkGoal(this.puck);
