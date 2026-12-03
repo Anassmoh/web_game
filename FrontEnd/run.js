@@ -23,10 +23,10 @@ function loadImage(src) {
 }
 
 const arrows = {
-    left: 'ArrowLeft',
-    right: 'ArrowRight',
-    gas: 'ArrowUp',
-    reverse: 'ArrowDown'
+    left: 'arrowleft',
+    right: 'arrowright',
+    gas: 'arrowup',
+    reverse: 'arrowdown'
 };
 
 const wasd = {
@@ -492,6 +492,7 @@ class Game {
         this.leftcar.vy -= bounce_speed * unit_vector_y;
         this.rightcar.vx += bounce_speed * unit_vector_x;
         this.rightcar.vy += bounce_speed * unit_vector_y;
+        //fetch("/api/collision/car1/car2")
     }
 
     //Sameer's update
