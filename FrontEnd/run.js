@@ -67,8 +67,7 @@ class Car {   //  Class for both cars, keys parametre is the identifier whether 
         this.vy = 0; // vertical speed (pixel per frame)
         this.width = 50; // width of the car image
         this.height = (this.width * 280) /362; //Car image height, matches the OG image size 362X280 
-        this.sprite = new Image(); // Built-in web API that creates an image object
-        this.sprite.src = sprite; // Gives it a path
+        this.sprite = loadImage(sprite); // Own function that returns Image() object
         this.radius = this.width * 0.4; // Car radius, smaller then half the width (for bouncing visuals) 
         this.bounce = 0.2; // Constant value reponsible for Car to Car bouncing off.
     }
@@ -151,7 +150,7 @@ class Car {   //  Class for both cars, keys parametre is the identifier whether 
     }
 }
 
-class Puck {
+class Puck {  //
     constructor(game, x, y, radius, color, startAngle, endAngle){
         this.game = game;
         this.x = x;
@@ -163,7 +162,7 @@ class Puck {
         this.vx = 0;
         this.vy = 0;
         this.image = new Image();
-        this.image.src = "./puck.png";
+        this.image.src = "puck.png";
         this.image.onload = () =>{ //on loading the img
             console.log("puck img loaded");
         };
@@ -505,8 +504,8 @@ class Game {
 
     //Sameer's update
     resetCars(){
-        this.leftcar.reset();
-        this.rightcar.reset();
+        this.leftcar.respawn();
+        this.rightcar.respawn();
     }
 
   //method to draw from game instead of the other subclasses
