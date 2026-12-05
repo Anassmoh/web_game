@@ -10,8 +10,8 @@ window.gameStarted = false; //Proprety added to window object, main menu display
 const frames = 8;  // 8 frames of the car 45x8=360 degrees, sprite file size is 2896X280
 const frames_w = 362; // Its width, Each frame is 362X280 
 const frames_h = 280; //its Height
-const rink = 'rink.png'; // The rink surface
-const arena_boards = 'arena_boards.svg'; // The dashers bordering the rink as an overlay. 
+const rink = 'images/rink.png'; // The rink surface
+const arena_boards = 'images/arena_boards.svg'; // The dashers bordering the rink as an overlay. 
 
 function loadImage(src) { // Verifies that image resources are fetched, and returns the object img
     const img = new Image(); //Built-in web API that creates an image object
@@ -386,9 +386,9 @@ class Game {
         this.controller = new Controller(this);
         this.rink = new Rink(this);
         this.score = new Score();
-        this.leftcar = new Car(this, 180, 335, 'left_car.png', 0, wasd)
-        this.rightcar = new Car(this, 844, 335, 'right_car.png', Math.PI, arrows)
-        this.puck = new Puck(this, 512, 335, 10, 'puck.png')
+        this.leftcar = new Car(this, 180, 335, 'images/left_car.png', 0, wasd)
+        this.rightcar = new Car(this, 844, 335, 'images/right_car.png', Math.PI, arrows)
+        this.puck = new Puck(this, 512, 335, 10, 'images/puck.png')
         this.cars = [this.leftcar, this.rightcar];
         
     }
