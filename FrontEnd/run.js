@@ -11,7 +11,7 @@ const frames = 8;  // 8 frames of the car 45x8=360 degrees, sprite file size is 
 const frames_w = 362; // Its width, Each frame is 362X280 
 const frames_h = 280; //its Height
 const rink = 'rink.png'; // The rink surface
-const arena_boards = 'arena_boards.svg'; // The dashers bordering the rink as an overlay. 
+const arena = 'arena.svg'; // The dashers bordering the rink as an overlay. 
 
 function loadImage(src) { // Verifies that image resources are fetched, and returns the object img
     const img = new Image(); //Built-in web API that creates an image object
@@ -192,82 +192,76 @@ class Puck {  //
 
 
 
-// The rink is the court in which the players will play the  game
 class Rink {
-    constructor(game) {
-        this.game = game;
+    constructor() {
 
         this.width = 950;
         this.height = 450;
-        this.overlayHeight = 480;
-        this.frontWall = 30;
+        this.arena_height = 480;
+        this.bottom_wall = 30;
 
-        this.goalLineX = 60;
-        this.goalWidth = 92;
-        this.goalDepth = 33;
+        this.goal_distance_x = 60;
+        this.goal_width = 92;
+        this.goal_depth = 33;
 
-        this.offsetX = (game.width - this.width) / 2;
-        this.offsetY = game.height - 20 - this.height;
-        this.overlayY = game.height - 20 - this.overlayHeight;
+        this.padding_x = (canvas.width - this.width) / 2;
+        this.top_line = canvas.height - 20 - this.height;
+        this.bottom_line = this.top_line + this.height - this.bottom_wall;
+        this.arena_top_line = canvas.height - 20 - this.arena_height;
 
         this.courtImg = loadImage(rink);
-        this.overlayImg = loadImage(arena_boards);
+        this.overlayImg = loadImage(arena);
 
-        this.goalTop = this.offsetY + 185;
-        this.goalBottom = this.goalTop + this.goalWidth;
+        this.goal_top_bar = this.top_line + 185;
+        this.goal_bottom_bar = this.goal_top_bar + this.goal_width;
 
-        this.floorLeft = this.offsetX + this.goalLineX;
-        this.floorRight = this.offsetX + this.width - this.goalLineX;
-        this.floorTop = this.offsetY;
-        this.floorBottom = this.offsetY + this.height - this.frontWall;
+        this.left_goal_back_bar = this.padding_x + this.goal_distance_x;
+        this.right_goal_back_bar = this.padding_x + this.width - this.goal_distance_x;
+        
 
-        const d = this.goalDepth;
-        const t = this.goalTop;
-        const b = this.goalBottom;
-        const gl = this.floorLeft;
-        const gr = this.floorRight;
+        const gd = this.goal_depth;
+        const gtb = this.goal_top_bar;
+        const gbb = this.goal_bottom_bar;
+        const lgbb = this.left_goal_back_bar;
+        const rgbb = this.right_goal_back_bar;
 
         this.walls = [
         
-        { x1: gl, y1: t, x2: gl + d, y2: t },  
-        { x1: gl, y1: b, x2: gl + d, y2: b },   
-        { x1: gl, y1: t, x2: gl,     y2: b },   
+        { x1: lgbb, y1: gtb, x2: lgbb + gd, y2: gtb },  
+        { x1: lgbb, y1: gbb, x2: lgbb + gd, y2: gbb },   
+        { x1: lgbb, y1: gtb, x2: lgbb,     y2: gbb },   
 
         // right net
-        { x1: gr, y1: t, x2: gr - d, y2: t },
-        { x1: gr, y1: b, x2: gr - d, y2: b },
-        { x1: gr, y1: t, x2: gr,     y2: b }
+        { x1: rgbb, y1: gtb, x2: rgbb - gd, y2: gtb },
+        { x1: rgbb, y1: gbb, x2: rgbb - gd, y2: gbb },
+        { x1: rgbb, y1: gtb, x2: rgbb,     y2: gbb }
     ];
-
-        //puck to rink collsion 
-        this.bounce = 0.8;
     }
 
-    drawCourt(ctx) {
+    drawit(ctx) {
         if (this.courtImg.ready) {
             ctx.drawImage(
                 this.courtImg,
-                this.offsetX,
-                this.offsetY,
+                this.padding_x,
+                this.top_line,
                 this.width,
                 this.height
             );
         }
-    }
-
-    drawOverlay(ctx) {
         if (this.overlayImg.ready) {
             ctx.drawImage(
                 this.overlayImg,
-                this.offsetX,
-                this.overlayY,
+                this.padding_x,
+                this.arena_top_line,
                 this.width,
-                this.overlayHeight
+                this.arena_height
             );
         }
     }
 
-    bounceOff(obj, nx, ny) {
+    
+
+    mirrorBounce(obj, nx, ny) {
         const dot = obj.vx * nx + obj.vy * ny;
 
         if (dot < 0) {
@@ -276,21 +270,21 @@ class Rink {
         }
     }
 
-    collide(obj) {
+    Collision(obj) {
     const or = obj.radius;
 
-    this.collideWalls(obj);                      
+    this.netsCollision(obj);                      
 
-    const left  = this.offsetX + or;             
-    const right = this.offsetX + this.width - or;
-    if (obj.x < left)  { obj.x = left;  this.bounceOff(obj, 1, 0); }
-    if (obj.x > right) { obj.x = right; this.bounceOff(obj, -1, 0); }
+    const left  = this.padding_x + or;             
+    const right = this.padding_x + this.width - or;
+    if (obj.x < left)  { obj.x = left;  this.mirrorBounce(obj, 1, 0); } //obj.x = left it to go over line....
+    if (obj.x > right) { obj.x = right; this.mirrorBounce(obj, -1, 0); }
 
-    if (obj.y < this.floorTop + or)    { obj.y = this.floorTop + or;    this.bounceOff(obj, 0, 1); }
-    if (obj.y > this.floorBottom - or) { obj.y = this.floorBottom - or; this.bounceOff(obj, 0, -1); }
+    if (obj.y < this.top_line + or)    { obj.y = this.top_line + or;    this.mirrorBounce(obj, 0, 1); }
+    if (obj.y > this.bottom_line - or) { obj.y = this.bottom_line - or; this.mirrorBounce(obj, 0, -1); }
 }
 
-    collideWalls(obj) {
+    netsCollision(obj) {
         const or = obj.radius;
 
         for (const s of this.walls) {
@@ -319,64 +313,61 @@ class Rink {
                 obj.x = qx + nx * or;
                 obj.y = qy + ny * or;
 
-                this.bounceOff(obj, nx, ny);
+                this.mirrorBounce(obj, nx, ny);
             }
         }
     }
 
     checkGoal(puck) {
 
-        if (puck.y < this.goalTop || puck.y > this.goalBottom) return null;
-        if (puck.x > this.floorLeft && puck.x < this.floorLeft + this.goalDepth) return 'left';
-        if (puck.x < this.floorRight && puck.x > this.floorRight - this.goalDepth) return 'right';
+        if (puck.y < this.goal_top_bar || puck.y > this.goal_bottom_bar) return null;
+        if (puck.x > this.left_goal_back_bar && puck.x < this.left_goal_back_bar + this.goal_depth) return 'left';
+        if (puck.x < this.right_goal_back_bar && puck.x > this.right_goal_back_bar - this.goal_depth) return 'right';
         return null;
     }
 }
 
 class Score {
     constructor() {
-        this.player1Score = 0;
-        this.player2Score = 0;
+        this.red_scores = 0;
+        this.blue_scores = 0;
     }
 
-    addPlayer1Score() {
-        this.player1Score++;
+    addRedGoal() {
+        this.red_scores++;
     }
 
-    addPlayer2Score() {
-        this.player2Score++;
+    addBlueGoal() {
+        this.blue_scores++;
     }
 
     getScores() {
         return {
-            player1: this.player1Score,
-            player2: this.player2Score
+            player1: this.red_scores,
+            player2: this.blue_scores
         };
     }
 
     respawn() {
-        this.player1Score = 0;
-        this.player2Score = 0;
+        this.red_scores = 0;
+        this.blue_scores = 0;
     }
 
-    draw(ctx, width) {
+    drawit(ctx, width) {
     ctx.fillStyle = 'white';
     ctx.font = '24px Arial';
     ctx.textAlign = 'center';
 
     const names = window.playerNames || {
-    player1: 'Player 1',
-    player2: 'Player 2'
+    player1: 'Red',
+    player2: 'Blue'
     };
 
-    ctx.fillText(`${names.player1}: ${this.player1Score}`, width / 2 - 100, 35);
-    ctx.fillText(`${names.player2}: ${this.player2Score}`, width / 2 + 100, 35);
+    ctx.fillText(`${names.player1}: ${this.red_scores}`, width / 2 - 100, 35);
+    ctx.fillText(`${names.player2}: ${this.blue_scores}`, width / 2 + 100, 35);
     }
 }
 
-class Booster {
-
-}
 
 class Game {
     constructor(width, height, ctx) {
@@ -478,8 +469,8 @@ class Game {
     this.rightcar.driveit();
 
     // 2. Car collision with walls
-    this.rink.collide(this.leftcar);
-    this.rink.collide(this.rightcar);
+    this.rink.Collision(this.leftcar);
+    this.rink.Collision(this.rightcar);
 
     // 3. Car-to-car collision
     this.carCollision();
@@ -491,17 +482,17 @@ class Game {
     this.puckCollision();
 
     // 5. Puck movement for puck-to-rink collision
-    this.rink.collide(this.puck);
+    this.rink.Collision(this.puck);
     
     //5. Setting up GOAL LOGIC
     const goal = this.rink.checkGoal(this.puck);
         
         //checking goal
         if(goal === 'left'){
-            this.score.addPlayer2Score();
+            this.score.addBlueGoal();
         }
         else if(goal === 'right'){
-            this.score.addPlayer1Score();
+            this.score.addRedGoal();
         }
 
         //reseting the puck ufo position
@@ -516,7 +507,7 @@ class Game {
     // DRAWING
 
     // 5. Draw the background
-    this.rink.drawCourt(this.ctx);
+    this.rink.drawit(this.ctx);
 
     // 6. Draw updated cars
     this.leftcar.drawit(this.ctx);
@@ -525,11 +516,10 @@ class Game {
     // 7. Draw updated puck
     this.puck.drawit(this.ctx);
 
-    // 8. Draw overlay on top
-    this.rink.drawOverlay(this.ctx);
+
 
     // 9. Draw screenboard
-    this.score.draw(this.ctx, this.width);
+    this.score.drawit(this.ctx, this.width);
     }
 }
 
