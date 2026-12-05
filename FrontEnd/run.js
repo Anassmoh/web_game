@@ -151,32 +151,20 @@ class Car {   //  Class for both cars, keys parametre is the identifier whether 
 }
 
 class Puck {  //
-    constructor(game, x, y, radius, color, startAngle, endAngle){
+    constructor(game, x, y, radius, image){
         this.game = game;
         this.x = x;
         this.y = y;
         this.radius = radius;
-        this.color = color;
-        this.startAngle = startAngle;
-        this.endAngle = endAngle;
         this.vx = 0;
         this.vy = 0;
-        this.image = new Image();
-        this.image.src = "puck.png";
-        this.image.onload = () =>{ //on loading the img
-            console.log("puck img loaded");
-        };
-        this.image.onerror = () =>{ //on having error the img 
-            console.log("puck img failed to load");
-        };
-        this.angle = 0;
-        this.angularVelocity = 0;
+        this.image = loadImage(image)
         this.bounce = 0.8;
         
 
     }
 
-    draw_puck(ctx) {
+    drawit(ctx) {
         
         ctx.drawImage(
         this.image,
@@ -187,82 +175,22 @@ class Puck {  //
     );
 }
 
-    movePuck(){
-        //update the location first
+    moveit(){
+        
         this.x += this.vx;
         this.y += this.vy;
-        
-        //angular angle
-        this.angle += this.angularVelocity;
 
-        //angular friction
-        this.angularVelocity *= 0.98;
+        this.vx *= 0.99;
+        this.vy *= 0.99;
 
-        //stop small rotations
-        if(Math.abs(this.angularVelocity)<0.001){
-            this.angularVelocity = 0;
-        }
-
-        for(let i = 0; i < 8; i++){  //check if both cars are colliding with puck 
-            for(const car of this.game.cars){ // it works for actual collision but for one car
-                const dist_x = this.x - car.x;
-                const dist_y = this.y - car.y;
-                const dist_btwn = Math.hypot(dist_x, dist_y);
-                const touchingDistance = this.radius + car.radius;
-                const overlap = touchingDistance - dist_btwn;
-
-                if(dist_btwn > 0 && dist_btwn <= touchingDistance){
-                    //collison happens with any car
-                    const normalX = dist_x / dist_btwn;
-                    const normalY = dist_y / dist_btwn;
-                    const relavtiveSpeed = (car.vx - this.vx) * normalX + (car.vy - this.vy) * normalY;
-                    const tangentX = -normalY;
-                    const tangentY = normalX;
-                    const tangentSpeed = (car.vx - this.vx) * tangentX + (car.vy - this.vy) * tangentY;
-
-                    if(dist_btwn === 0){//if dist betwn puck nd car is 0, 
-                    //i.e. both are at same center then the puck will be moved to righ side
-                    normalX = 1;
-                    normalY = 0;
-                }
-                    //correction in puck position if they overlap
-                    this.x += normalX * overlap;
-                    this.y += normalY * overlap;
-
-                    //correction in car position if they overlap with puck
-                    car.x -= normalX * overlap;
-                    car.y -= normalY * overlap;
-
-
-                    if(relavtiveSpeed >0 ){
-                        const impulse = relavtiveSpeed * 1.5;
-
-                        //angular velocity
-                        this.angularVelocity -= (tangentSpeed / this.radius)*0.3;
-                        
-                        //puck velocity
-                        this.vx += normalX * impulse;
-                        this.vy += normalY * impulse;
-
-                        //car velocity
-                        car.vx -= normalX * impulse;
-                        car.vy -= normalY * impulse;
-
-                    }    
-                }
-            }
-        }
-        //apllying friction to puck
-        if(Math.hypot(this.vx, this.vy) > 0.1){
-            this.vx *= 0.99;
-            this.vy *= 0.99;
-        }
-        else if(Math.hypot(this.vx,this.vy) <= 0.1){
+        if(Math.hypot(this.vx,this.vy) < 0.03){
             this.vy = 0;
             this.vx = 0;
         }
     }
 }
+
+
 
 // The rink is the court in which the players will play the  game
 class Rink {
@@ -460,7 +388,7 @@ class Game {
         this.score = new Score();
         this.leftcar = new Car(this, 180, 335, 'left_car.png', 0, wasd)
         this.rightcar = new Car(this, 844, 335, 'right_car.png', Math.PI, arrows)
-        this.puck = new Puck(this, 512, 335, 10, 'black', 0, Math.PI*2)
+        this.puck = new Puck(this, 512, 335, 10, 'puck.png')
         this.cars = [this.leftcar, this.rightcar];
         
     }
@@ -469,16 +397,16 @@ class Game {
         const distance_x = this.rightcar.x - this.leftcar.x;
         const distance_y = this.rightcar.y - this.leftcar.y;
         const distance = Math.hypot(distance_x, distance_y);
-        const minDistance = this.leftcar.radius + this.rightcar.radius;
+        const contact_distance = this.leftcar.radius + this.rightcar.radius;
 
-        if (distance >= minDistance || distance === 0) {
+        if (distance >= contact_distance || distance === 0) {
             return;
         }
 
         const unit_vector_x = distance_x / distance;
         const unit_vector_y = distance_y / distance;
 
-        const overlap = minDistance - distance;
+        const overlap = contact_distance - distance;
 
         this.leftcar.x -= unit_vector_x * overlap / 2;
         this.leftcar.y -= unit_vector_y * overlap / 2;
@@ -489,18 +417,50 @@ class Game {
             (this.leftcar.vx - this.rightcar.vx) * unit_vector_x +
             (this.leftcar.vy - this.rightcar.vy) * unit_vector_y;
 
-        if (cartocarspeed <= 0) {
-            return;
-        }
+        if (cartocarspeed > 0) {
 
-        
         const bounce_speed = cartocarspeed * 1.5;
         this.leftcar.vx -= bounce_speed * unit_vector_x;
         this.leftcar.vy -= bounce_speed * unit_vector_y;
         this.rightcar.vx += bounce_speed * unit_vector_x;
         this.rightcar.vy += bounce_speed * unit_vector_y;
         //fetch("/api/collision/car1/car2")
+        }
     }
+
+    puckCollision() {
+        const puck = this.puck;
+
+        for (const car of this.cars) {
+            const car_dist_x = puck.x - car.x;
+            const car_dist_y = puck.y - car.y;
+            const car_dist = Math.hypot(car_dist_x, car_dist_y);
+            const contact_distance = puck.radius + car.radius;
+
+            if (car_dist > contact_distance) continue;   // not touching
+
+            const overlap = contact_distance - car_dist;
+
+            const unit_vector_x = car_dist_x / car_dist;
+            const unit_vector_y = car_dist_y / car_dist;
+            const carTOpuckSpeed = (car.vx - puck.vx) * unit_vector_x + (car.vy - puck.vy) * unit_vector_y;
+
+            puck.x += unit_vector_x * overlap;       
+            puck.y += unit_vector_y * overlap;
+            car.x -= unit_vector_x * overlap;
+            car.y -= unit_vector_y * overlap;
+
+            if (carTOpuckSpeed > 0) {             
+                const puck_bounce_speed = carTOpuckSpeed * 1.5;
+        
+                puck.vx += unit_vector_x * puck_bounce_speed;
+                puck.vy += unit_vector_y * puck_bounce_speed / 2;
+                car.vx -= unit_vector_x * puck_bounce_speed / 2;
+                car.vy -= unit_vector_y * puck_bounce_speed / 2;
+            }
+        }
+    }
+    
 
     //Sameer's update
     resetCars(){
@@ -524,8 +484,11 @@ class Game {
     // 3. Car-to-car collision
     this.carCollision();
 
+    
+
     // 4. Puck movement and car-to-puck collision
-    this.puck.movePuck();
+    this.puck.moveit();
+    this.puckCollision();
 
     // 5. Puck movement for puck-to-rink collision
     this.rink.collide(this.puck);
@@ -549,8 +512,6 @@ class Game {
             this.puck.y = 335;
             this.puck.vx = 0;
             this.puck.vy = 0;
-            this.puck.angle = 0;
-            this.puck.angularVelocity = 0;
         }
     // DRAWING
 
@@ -562,7 +523,7 @@ class Game {
     this.rightcar.drawit(this.ctx);
 
     // 7. Draw updated puck
-    this.puck.draw_puck(this.ctx);
+    this.puck.drawit(this.ctx);
 
     // 8. Draw overlay on top
     this.rink.drawOverlay(this.ctx);
