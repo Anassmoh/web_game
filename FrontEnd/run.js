@@ -377,9 +377,9 @@ class Game {
         this.controller = new Controller(this);
         this.rink = new Rink(this);
         this.score = new Score();
-        this.leftcar = new Car(this, 180, 335, 'left_car.png', 0, wasd)
-        this.rightcar = new Car(this, 844, 335, 'right_car.png', Math.PI, arrows)
-        this.puck = new Puck(this, 512, 335, 10, 'puck.png')
+        this.leftcar = new Car(this, 180, 335, 'images/left_car.png', 0, wasd)
+        this.rightcar = new Car(this, 844, 335, 'images/right_car.png', Math.PI, arrows)
+        this.puck = new Puck(this, 512, 335, 10, 'images/puck.png')
         this.cars = [this.leftcar, this.rightcar];
         
     }
