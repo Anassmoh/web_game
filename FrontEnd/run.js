@@ -10,8 +10,8 @@ window.gameStarted = false; //Proprety added to window object, main menu display
 const frames = 8;  // 8 frames of the car 45x8=360 degrees, sprite file size is 2896X280
 const frames_w = 362; // Its width, Each frame is 362X280 
 const frames_h = 280; //its Height
-const rink = 'rink.png'; // The rink surface
-const arena = 'arena.svg'; // The dashers bordering the rink as an overlay. 
+const rink = 'images/rink.png'; // The rink surface
+const arena = 'images/arena.svg'; // The dashers bordering the rink as an overlay. 
 
 function loadImage(src) { // Verifies that image resources are fetched, and returns the object img
     const img = new Image(); //Built-in web API that creates an image object
@@ -445,7 +445,7 @@ class Game {
                 const puck_bounce_speed = carTOpuckSpeed * 1.5;
         
                 puck.vx += unit_vector_x * puck_bounce_speed;
-                puck.vy += unit_vector_y * puck_bounce_speed / 2;
+                puck.vy += unit_vector_y * puck_bounce_speed;
                 car.vx -= unit_vector_x * puck_bounce_speed / 2;
                 car.vy -= unit_vector_y * puck_bounce_speed / 2;
             }
