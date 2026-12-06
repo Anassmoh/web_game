@@ -187,6 +187,14 @@ class Puck {  //Puck class takes game class, position, radius, and the path as p
             this.vx = 0;
         }
     }
+
+    respawn() {//Respawns puck when scoring, sets positions and speeds to initial value.
+    
+    this.x = 512; 
+    this.y = 335;
+    this.vx = 0;
+    this.vy = 0;
+    }
 }
 
 class Rink { //Autonome as border position depend on the class itself, no need to associate to game
@@ -448,65 +456,42 @@ class Game { //Main class of the game that brings other classes together.
         }
     }
     
-    resetCars(){ //Reinitiate positions and speeds, called after a goal
+    reset(){ //Reinitiate positions and speeds, called after a goal
         this.leftcar.respawn();
         this.rightcar.respawn();
+        this.puck.respawn()
     }
 
-    Render() { //method to draw from game instead of the other subclasses
-
-    this.leftcar.driveit(); //
+    Render() { 
+    //Updating first not to skip frames if keys are already pressed 
+    this.leftcar.driveit(); //Draws cars in new positions
     this.rightcar.driveit();
-
-    this.rink.Collision(this.leftcar);
-    this.rink.Collision(this.rightcar);
-
-    this.carCollision();
-
     this.puck.moveit();
-    this.puckCollision();
 
-    this.rink.Collision(this.puck);
+    this.rink.Collision(this.leftcar); //Draws cars in mirrored position after collision
+    this.rink.Collision(this.rightcar);
+    this.rink.Collision(this.puck); //Draws puck in mirrored position after collision
+
+    this.carCollision(); //Draws cars fter collision with the other car
+    this.puckCollision(); //Draws puck after being hit by cars
+
+    //Draws the objects in initial position
+    this.rink.drawit(this.ctx); //Draws the rink
+    this.leftcar.drawit(this.ctx); //Draws left car 
+    this.rightcar.drawit(this.ctx); //Draws right car 
+    this.puck.drawit(this.ctx); //Draws puck
+    this.rink.drawArena(this.ctx); //Draws this late stage for walls to cover cars (3Deffect)
+    this.score.drawit(this.ctx, this.width); //Draws screenboard
+
     
-    //5. Setting up GOAL LOGIC
-    const goal = this.rink.checkGoal(this.puck);
-        
-        //checking goal
-        if(goal === 'left'){
-            this.score.addBlueGoal();
-        }
-        else if(goal === 'right'){
-            this.score.addRedGoal();
-        }
+    const goal = this.rink.checkGoal(this.puck); //Checks if puck crossed the goal line
 
-        //reseting the puck ufo position
-        if(goal){
-            this.resetCars();
+    if(goal === 'left') this.score.addBlueGoal(); //if crossed red net, then goal takes value left
+    else if(goal === 'right') this.score.addRedGoal();
 
-            this.puck.x = 512;
-            this.puck.y = 335;
-            this.puck.vx = 0;
-            this.puck.vy = 0;
-        }
-    // DRAWING
-
-    // 5. Draw the background
-    this.rink.drawit(this.ctx);
-
-    // 6. Draw updated cars
-    this.leftcar.drawit(this.ctx);
-    this.rightcar.drawit(this.ctx);
-
-    // 7. Draw updated puck
-    this.puck.drawit(this.ctx);
-
-    this.rink.drawArena(this.ctx);
-
-
-
-    // 9. Draw screenboard
-    this.score.drawit(this.ctx, this.width);
+    if(goal) this.reset(); //If goal is not Null then the cars and puck position
     }
+    
 }
 
 const play = new Game(canvas.width, canvas.height, ctx); //calls the main class, game
