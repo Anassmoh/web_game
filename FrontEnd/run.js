@@ -150,22 +150,21 @@ class Car {   //  Class for both cars, keys parametre is the identifier whether 
     }
 }
 
-class Puck {  //
+class Puck {  //Puck class takes game class, position, radius, and the path as parameters
     constructor(game, x, y, radius, image){
-        this.game = game;
-        this.x = x;
+        this.game = game; //in assosiation with game class where the puck collision resides
+        this.x = x; 
         this.y = y;
         this.radius = radius;
         this.vx = 0;
         this.vy = 0;
-        this.image = loadImage(image)
-        this.bounce = 0.8;
+        this.image = loadImage(image) //function that checks if image exists before creating
+        this.bounce = 0.8; //Constant value to bounce off puck if comes to contact
         
 
     }
 
-    drawit(ctx) {
-        
+    drawit(ctx) {   //draws the puck, takes src, position and size desired to draw.
         ctx.drawImage(
         this.image,
         this.x - this.radius,
@@ -175,98 +174,84 @@ class Puck {  //
     );
 }
 
-    moveit(){
+    moveit(){ //responsible for puck position
         
-        this.x += this.vx;
-        this.y += this.vy;
+        this.x += this.vx; //Position change per frame adds value of vx each frame
+        this.y += this.vy; //Position change per frame adds value of vy each frame
 
-        this.vx *= 0.99;
+        this.vx *= 0.99;  //Speed shrink 99% each frame
         this.vy *= 0.99;
 
-        if(Math.hypot(this.vx,this.vy) < 0.03){
-            this.vy = 0;
+        if(Math.hypot(this.vx,this.vy) < 0.03){//0.99*x will never hit 0 without this IF statement
+            this.vy = 0; //So if hypothenus is too small, set the puck speed to 0
             this.vx = 0;
         }
     }
 }
 
+class Rink { //Autonome as border position depend on the class itself, no need to associate to game
+    constructor() {//Lines that identify the playable part of the canvas, borders, and nets
 
+        //Playable surface area, size of the rink
+        this.width = 950; 
+        this.height = 450; 
 
-class Rink {
-    constructor() {
+        this.rink_image = loadImage(rink); //Draws the rink image (PNG)
+        this.arena_image = loadImage(arena); /*Draws the arena that shows the walls around rink
+        and gives a fake 3D look thanks to shadows, depth, gradient of colours*/
 
-        this.width = 950;
-        this.height = 450;
-        this.arena_height = 480;
-        this.bottom_wall = 30;
+        this.arena_height = 480; //30 pixels more than rink
+        this.bottom_wall = 30; //wall that cover a bit of the rink to mimic the 3D experience.
+        this.arena_top_line = canvas.height - 20 - this.arena_height; //arena top line
 
-        this.goal_distance_x = 60;
-        this.goal_width = 92;
-        this.goal_depth = 33;
+        this.goal_distance_x = 60; //How far the goal is to canvas horizontal edges.
+        this.goal_width = 92; // The width vertically!, how wide is the goal from bar to bar
+        this.goal_depth = 33; //How deep, horizontally
 
-        this.padding_x = (canvas.width - this.width) / 2;
-        this.top_line = canvas.height - 20 - this.height;
+        //The rink exact coordinate (borders of the playable area)
+        this.left_line = (canvas.width - this.width) / 2; 
+        this.right_line = this.left_line + this.width
+        this.top_line = canvas.height - 20 - this.height; //
         this.bottom_line = this.top_line + this.height - this.bottom_wall;
-        this.arena_top_line = canvas.height - 20 - this.arena_height;
 
-        this.courtImg = loadImage(rink);
-        this.overlayImg = loadImage(arena);
-
+        //The goal exact coordinates
         this.goal_top_bar = this.top_line + 185;
         this.goal_bottom_bar = this.goal_top_bar + this.goal_width;
-
-        this.left_goal_back_bar = this.padding_x + this.goal_distance_x;
-        this.right_goal_back_bar = this.padding_x + this.width - this.goal_distance_x;
+        this.left_goal_back_bar = this.left_line + this.goal_distance_x;
+        this.right_goal_back_bar = this.right_line - this.goal_distance_x;
         
-
-        const gd = this.goal_depth;
+        //simplifies the next array readability, abbreviation of the proprety name gb = goal_depth
+        const gd = this.goal_depth;  
         const gtb = this.goal_top_bar;
         const gbb = this.goal_bottom_bar;
         const lgbb = this.left_goal_back_bar;
         const rgbb = this.right_goal_back_bar;
 
-        this.walls = [
-        
-        { x1: lgbb, y1: gtb, x2: lgbb + gd, y2: gtb },  
-        { x1: lgbb, y1: gbb, x2: lgbb + gd, y2: gbb },   
-        { x1: lgbb, y1: gtb, x2: lgbb,     y2: gbb },   
+        this.walls = [   // breaks each goal [ to 3 bars 
+        { x1: lgbb, y1: gtb, x2: lgbb + gd, y2: gtb },  //Left top goal horizontal bar coordinate
+        { x1: lgbb, y1: gbb, x2: lgbb + gd, y2: gbb },  //Left bottom goal horizontal bar coordinate
+        { x1: lgbb, y1: gtb, x2: lgbb, y2: gbb },      //Left back goal vertical bar coordinate
 
-        // right net
-        { x1: rgbb, y1: gtb, x2: rgbb - gd, y2: gtb },
-        { x1: rgbb, y1: gbb, x2: rgbb - gd, y2: gbb },
-        { x1: rgbb, y1: gtb, x2: rgbb,     y2: gbb }
+        { x1: rgbb, y1: gtb, x2: rgbb - gd, y2: gtb }, //Right top goal horizontal bar coordinate
+        { x1: rgbb, y1: gbb, x2: rgbb - gd, y2: gbb }, //Right bottom goal horizontal bar coordinate
+        { x1: rgbb, y1: gtb, x2: rgbb, y2: gbb }       //Right back goal vertical bar coordinate
     ];
     }
 
-    drawit(ctx) {
-        if (this.courtImg.ready) {
-            ctx.drawImage(
-                this.courtImg,
-                this.padding_x,
-                this.top_line,
-                this.width,
-                this.height
-            );
-        }
-        if (this.overlayImg.ready) {
-            ctx.drawImage(
-                this.overlayImg,
-                this.padding_x,
-                this.arena_top_line,
-                this.width,
-                this.arena_height
-            );
-        }
+    drawit(ctx) { //draws rink  takes src, positions and size desired to draw.
+        ctx.drawImage(this.rink_image, this.left_line, this.top_line, this.width, this.height);
+    } 
+
+    drawArena(ctx) {  //Seperated draw method to call it last, so it acts as a 3D overlay hides cars and puck.
+        ctx.drawImage(this.arena_image, this.left_line, this.arena_top_line, this.width, this.arena_height);
     }
 
-    
+    mirrorBounce(obj, nx, ny) { //Reflects the positions to negative giving bouncing effect
+        const mirror_speed = obj.vx * nx + obj.vy * ny;//Calculates speed relative to the relevant line
 
-    mirrorBounce(obj, nx, ny) {
-        const dot = obj.vx * nx + obj.vy * ny;
-
-        if (dot < 0) {
-            obj.vx -= (1 + obj.bounce) * dot * nx;
-            obj.vy -= (1 + obj.bounce) * dot * ny;
+        if (mirror_speed < 0) {
+            obj.vx -= (1 + obj.bounce) * mirror_speed * nx;
+            obj.vy -= (1 + obj.bounce) * mirror_speed * ny;
         }
     }
 
@@ -275,11 +260,10 @@ class Rink {
 
     this.netsCollision(obj);                      
 
-    const left  = this.padding_x + or;             
-    const right = this.padding_x + this.width - or;
-    if (obj.x < left)  { obj.x = left;  this.mirrorBounce(obj, 1, 0); } //obj.x = left it to go over line....
-    if (obj.x > right) { obj.x = right; this.mirrorBounce(obj, -1, 0); }
-
+    if (obj.x < this.left_line + or)  { obj.x = this.left_line + or;  this.mirrorBounce(obj, 1, 0); } 
+    //obj.x = left it to go over line....
+    if (obj.x > this.right_line - or) { obj.x = this.right_line - or; this.mirrorBounce(obj, -1, 0); }
+    //
     if (obj.y < this.top_line + or)    { obj.y = this.top_line + or;    this.mirrorBounce(obj, 0, 1); }
     if (obj.y > this.bottom_line - or) { obj.y = this.bottom_line - or; this.mirrorBounce(obj, 0, -1); }
 }
@@ -288,8 +272,8 @@ class Rink {
         const or = obj.radius;
 
         for (const s of this.walls) {
-            const sx = s.x2 - s.x1;
-            const sy = s.y2 - s.y1;
+            const sx = s.x2 - s.x1;    //Turns each wall cordinates into size 
+            const sy = s.y2 - s.y1;    //So top bar becomes 33 long and 0 tall
 
             const k = Math.max(
                 0,
@@ -319,41 +303,44 @@ class Rink {
     }
 
     checkGoal(puck) {
-
+        //checks if puck is in the right y position that matches the net width, if not...
+        //..return will break the method.
         if (puck.y < this.goal_top_bar || puck.y > this.goal_bottom_bar) return null;
+        //if it is in the correct Y interval, then checks is puck in x position that matches net depth 
         if (puck.x > this.left_goal_back_bar && puck.x < this.left_goal_back_bar + this.goal_depth) return 'left';
         if (puck.x < this.right_goal_back_bar && puck.x > this.right_goal_back_bar - this.goal_depth) return 'right';
-        return null;
+        return null; // breaks method if puck position Y is in the right spot but not X
+    
     }
 }
 
 class Score {
     constructor() {
-        this.red_scores = 0;
+        this.red_scores = 0; //initial scores 
         this.blue_scores = 0;
     }
 
     addRedGoal() {
-        this.red_scores++;
+        this.red_scores++; //adds 1 to red (leftcar)
     }
 
     addBlueGoal() {
-        this.blue_scores++;
+        this.blue_scores++; //adds 1 to blue (righttcar)
     }
 
-    getScores() {
+    getScores() { // returns score object
         return {
             player1: this.red_scores,
             player2: this.blue_scores
         };
     }
 
-    respawn() {
+    reset() { //resets score to 0
         this.red_scores = 0;
         this.blue_scores = 0;
     }
 
-    drawit(ctx, width) {
+    drawit(ctx, width) { //draw the score 
     ctx.fillStyle = 'white';
     ctx.font = '24px Arial';
     ctx.textAlign = 'center';
@@ -363,58 +350,65 @@ class Score {
     player2: 'Blue'
     };
 
-    ctx.fillText(`${names.player1}: ${this.red_scores}`, width / 2 - 100, 35);
+    ctx.fillText(`${names.player1}: ${this.red_scores}`, width / 2 - 100, 35); //Types the score
     ctx.fillText(`${names.player2}: ${this.blue_scores}`, width / 2 + 100, 35);
     }
 }
 
 
-class Game {
-    constructor(width, height, ctx) {
+class Game { //Main class of the game that brings other classes together.
+    constructor(width, height, ctx) {  //Takes canvas size and the context 2D method
         this.width = width;
         this.height = height;
-        this.ctx = ctx;
-        this.controller = new Controller(this);
-        this.rink = new Rink(this);
-        this.score = new Score();
-        this.leftcar = new Car(this, 180, 335, 'images/left_car.png', 0, wasd)
-        this.rightcar = new Car(this, 844, 335, 'images/right_car.png', Math.PI, arrows)
-        this.puck = new Puck(this, 512, 335, 10, 'images/puck.png')
-        this.cars = [this.leftcar, this.rightcar];
+        this.ctx = ctx;  
+        this.controller = new Controller(this); //Calls the controller class
+        this.rink = new Rink(); //Calls the rink class
+        this.score = new Score(); //Calls the score class
+        this.leftcar = new Car(this, 180, 335, 'images/left_car.png', 0, wasd) //Left car object
+        this.rightcar = new Car(this, 844, 335, 'images/right_car.png', Math.PI, arrows)//Right car object
+        this.puck = new Puck(this, 512, 335, 10, 'images/puck.png') //Calls puck class
+        this.cars = [this.leftcar, this.rightcar]; //list to both cars
         
     }
 
-    carCollision() {
-        const distance_x = this.rightcar.x - this.leftcar.x;
-        const distance_y = this.rightcar.y - this.leftcar.y;
-        const distance = Math.hypot(distance_x, distance_y);
-        const contact_distance = this.leftcar.radius + this.rightcar.radius;
+    /*Collision method called here as both cars are in this class 
+      and collision depends on both of them*/
+    carCollision() { 
+        const distance_x = this.rightcar.x - this.leftcar.x; //distance x-axis between 2 cars 
+        const distance_y = this.rightcar.y - this.leftcar.y; //calculated always from rightcar to leftcar
 
-        if (distance >= contact_distance || distance === 0) {
-            return;
-        }
+        /*The hypothenus of the triangle is also the diagonal of the rectangle,
+        with means the center of the second car is 'hypotenus' far from the center of
+        the first car being the origin of the triangle with adjacent x and opposite y*/
+        const distance = Math.hypot(distance_x, distance_y); 
+        const contact_distance = this.leftcar.radius + this.rightcar.radius; //radius * 2
 
-        const unit_vector_x = distance_x / distance;
-        const unit_vector_y = distance_y / distance;
+        if (distance >= contact_distance) {return;}  //checks if distance is higher than 2 radiuses
 
-        const overlap = contact_distance - distance;
+        //These 2 line always point from rightcar to leftcar because of the distance_x/_y formula
+        const cos_line = distance_x / distance; //Horizontal arrow line, later used to move car in x axis
+        const sin_line = distance_y / distance; //Vertical arrow line, later used to move car in y axis
 
-        this.leftcar.x -= unit_vector_x * overlap / 2;
-        this.leftcar.y -= unit_vector_y * overlap / 2;
-        this.rightcar.x += unit_vector_x * overlap / 2;
-        this.rightcar.y += unit_vector_y * overlap / 2;
+        const overlap = contact_distance - distance; //Negative value when contact, to mimic hoverboards colliding.
 
-        const cartocarspeed =
-            (this.leftcar.vx - this.rightcar.vx) * unit_vector_x +
-            (this.leftcar.vy - this.rightcar.vy) * unit_vector_y;
+        this.leftcar.x -= cos_line * overlap / 2; //Pushes back to undo overlap 
+        this.leftcar.y -= sin_line * overlap / 2; //Minus because cos_line is from rightcar to left
+        this.rightcar.x += cos_line * overlap / 2; //Plus because cos_line is from rightcar to left
+        this.rightcar.y += sin_line * overlap / 2; //plus because sin_line is from rightcar to left vertically
 
-        if (cartocarspeed > 0) {
+        const cartocarspeed = // calculate the combined x y speed relative to 2 cars
+            (this.leftcar.vx - this.rightcar.vx) * cos_line +
+            (this.leftcar.vy - this.rightcar.vy) * sin_line;
 
-        const bounce_speed = cartocarspeed * 1.5;
-        this.leftcar.vx -= bounce_speed * unit_vector_x;
-        this.leftcar.vy -= bounce_speed * unit_vector_y;
-        this.rightcar.vx += bounce_speed * unit_vector_x;
-        this.rightcar.vy += bounce_speed * unit_vector_y;
+        if (cartocarspeed > 0) { /*Makes sure that the speed are still not reverse, 
+            as puck or wall can also interfere and reverse the speed, so this condition
+            is necessary to avoid bouncing if car already reversed velocity due to 3rd party*/
+
+        const bounce_speed = cartocarspeed * 1.4; //Value to bounce the cars to opposite ways
+        this.leftcar.vx -= bounce_speed * cos_line; //Previously positions were restored after overlap..
+        this.leftcar.vy -= bounce_speed * sin_line; //..by undoing the overlap, but speeds were not yet reversed
+        this.rightcar.vx += bounce_speed * cos_line; //Follows the same rightcar to left car perspective
+        this.rightcar.vy += bounce_speed * sin_line; 
         //fetch("/api/collision/car1/car2")
         }
     }
@@ -422,66 +416,56 @@ class Game {
     puckCollision() {
         const puck = this.puck;
 
-        for (const car of this.cars) {
-            const car_dist_x = puck.x - car.x;
+        for (const car of this.cars) { //loops over both cars
+            const car_dist_x = puck.x - car.x; //distance in x axis between puck and each car
             const car_dist_y = puck.y - car.y;
-            const car_dist = Math.hypot(car_dist_x, car_dist_y);
+            const car_dist = Math.hypot(car_dist_x, car_dist_y);  //diagonal to x y, the actual distance
             const contact_distance = puck.radius + car.radius;
 
-            if (car_dist > contact_distance) continue;   // not touching
+            if (car_dist > contact_distance) continue; // Skips the rest of the code, and checks 2nd car
 
-            const overlap = contact_distance - car_dist;
+            const overlap = contact_distance - car_dist; //Negative value when contact.
 
-            const unit_vector_x = car_dist_x / car_dist;
-            const unit_vector_y = car_dist_y / car_dist;
-            const carTOpuckSpeed = (car.vx - puck.vx) * unit_vector_x + (car.vy - puck.vy) * unit_vector_y;
+            const cos_line = car_dist_x / car_dist; //Horizontal arrow line
+            const sin_line = car_dist_y / car_dist; //vertical arrow line
+            const carTOpuckSpeed = (car.vx - puck.vx) * cos_line + (car.vy - puck.vy) * sin_line;
 
-            puck.x += unit_vector_x * overlap;       
-            puck.y += unit_vector_y * overlap;
-            car.x -= unit_vector_x * overlap;
-            car.y -= unit_vector_y * overlap;
+            
+            puck.x += cos_line * overlap; //Undo the overlap same way as carCollision
+            puck.y += sin_line * overlap;//plus bacause arrow line is from puck to car
+            car.x -= cos_line * overlap; //minus bacause arrow line is from puck to car 
+            car.y -= sin_line * overlap;
 
-            if (carTOpuckSpeed > 0) {             
-                const puck_bounce_speed = carTOpuckSpeed * 1.5;
+            if (carTOpuckSpeed > 0) { //Makes sure that the speed are not already reversed, 
+
+                const puck_bounce_speed = carTOpuckSpeed * 1.5; //value of bounce
         
-                puck.vx += unit_vector_x * puck_bounce_speed;
-                puck.vy += unit_vector_y * puck_bounce_speed;
-                car.vx -= unit_vector_x * puck_bounce_speed / 2;
-                car.vy -= unit_vector_y * puck_bounce_speed / 2;
+                puck.vx += cos_line * puck_bounce_speed; //Puck bounces off more since it's lighter
+                puck.vy += sin_line * puck_bounce_speed;
+                car.vx -= cos_line * puck_bounce_speed / 2; //Car bounces off less since it's heavier
+                car.vy -= sin_line * puck_bounce_speed / 2;
             }
         }
     }
     
-
-    //Sameer's update
-    resetCars(){
+    resetCars(){ //Reinitiate positions and speeds, called after a goal
         this.leftcar.respawn();
         this.rightcar.respawn();
     }
 
-  //method to draw from game instead of the other subclasses
-    Render() {
+    Render() { //method to draw from game instead of the other subclasses
 
-    // PHYSICS
-
-    // 1. Update car positions
-    this.leftcar.driveit();
+    this.leftcar.driveit(); //
     this.rightcar.driveit();
 
-    // 2. Car collision with walls
     this.rink.Collision(this.leftcar);
     this.rink.Collision(this.rightcar);
 
-    // 3. Car-to-car collision
     this.carCollision();
 
-    
-
-    // 4. Puck movement and car-to-puck collision
     this.puck.moveit();
     this.puckCollision();
 
-    // 5. Puck movement for puck-to-rink collision
     this.rink.Collision(this.puck);
     
     //5. Setting up GOAL LOGIC
@@ -516,6 +500,8 @@ class Game {
     // 7. Draw updated puck
     this.puck.drawit(this.ctx);
 
+    this.rink.drawArena(this.ctx);
+
 
 
     // 9. Draw screenboard
@@ -523,11 +509,12 @@ class Game {
     }
 }
 
-const play = new Game(canvas.width, canvas.height, ctx);
+const play = new Game(canvas.width, canvas.height, ctx); //calls the main class, game
 
 function animate() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+    //clears the drawing after each frame, not to leave traces of movement
+    ctx.clearRect(0, 0, canvas.width, canvas.height); 
     if (window.gameStarted) {
         play.Render();
     }
