@@ -378,7 +378,7 @@ class Score {
         ctx.fillText(text, cx, cy, max_width);
     }
 
-    drawScore(ctx, width) {
+    drawScore(ctx) {
         if (this.image.ready) {
             ctx.drawImage(this.image, this.x, this.y, this.width, this.height);
         }
@@ -528,7 +528,7 @@ class Game { //Main class of the game that brings other classes together.
     this.rightcar.drawit(this.ctx); //Draws right car 
     this.puck.drawit(this.ctx); //Draws puck
     this.rink.drawArena(this.ctx); //Draws this late stage for walls to cover cars (3Deffect)
-    this.score.drawScore(this.ctx, this.width); //Draws screenboard
+    this.score.drawScore(this.ctx); //Draws screenboard
 
     
     const goal = this.rink.checkGoal(this.puck); //Checks if puck crossed the goal line
@@ -541,7 +541,7 @@ class Game { //Main class of the game that brings other classes together.
 
     // 9. Draw screenboard
     this.score.update();    //??
-    this.score.drawScore(this.ctx, this.width);
+    this.score.drawScore(this.ctx);
     }
     
 }
