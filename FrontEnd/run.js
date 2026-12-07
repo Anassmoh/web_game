@@ -493,12 +493,12 @@ class Game { //Main class of the game that brings other classes together.
 
             if (carTOpuckSpeed > 0) { //Makes sure that the speed are not already reversed, 
 
-                const puck_bounce_speed = carTOpuckSpeed * 1.5; //value of bounce
+                const puck_bounce_speed = carTOpuckSpeed * 1.7; //value of bounce
         
                 puck.vx += cos_line * puck_bounce_speed; //Puck bounces off more since it's lighter
                 puck.vy += sin_line * puck_bounce_speed;
-                car.vx -= cos_line * puck_bounce_speed / 2; //Car bounces off less since it's heavier
-                car.vy -= sin_line * puck_bounce_speed / 2;
+                car.vx -= cos_line * puck_bounce_speed / 2.2; //Car bounces off less since it's heavier
+                car.vy -= sin_line * puck_bounce_speed / 2.2;
             }
         }
     }
