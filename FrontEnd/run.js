@@ -12,6 +12,9 @@ const frames_w = 362; // Its width, Each frame is 362X280
 const frames_h = 280; //its Height
 const rink = 'images/rink.png'; // The rink surface
 const arena = 'images/arena.svg'; // The dashers bordering the rink as an overlay. 
+const scoreboard = 'images/Scoreboard.svg'; // The scoreboard image
+const digital_font = new FontFace('Digital', 'url(fonts/DSEG7Classic-Bold.ttf)'); // Digital watch like font for the scoreboard
+digital_font.load().then(font => document.fonts.add(font)).catch(() => console.error('Could not load the digital font'));
 
 function loadImage(src) { // Verifies that image resources are fetched, and returns the object img
     const img = new Image(); //Built-in web API that creates an image object
@@ -323,9 +326,22 @@ class Rink { //Autonome as border position depend on the class itself, no need t
 }
 
 class Score {
-    constructor() {
-        this.red_scores = 0; //initial scores 
+    constructor(game) {
+        this.red_scores = 0;
         this.blue_scores = 0;
+
+        this.width = 240;
+        this.height = 70;
+        this.x = (game.width - this.width) / 2;
+        this.y = (game.rink.arena_top_line - this.height) / 2;
+        this.image = loadImage(scoreboard);
+
+        this.match_seconds = 180;   // time for the game
+        this.time_left = this.match_seconds * 1000;
+        this.last_tick = performance.now();
+
+        this.color = '#EB2028';                // color of the lit fonts
+        this.ghost = 'rgba(235, 32, 40, 0.12)'; // color unlit portions of the fonts
     }
 
     addRedGoal() {
@@ -348,18 +364,49 @@ class Score {
         this.blue_scores = 0;
     }
 
-    drawit(ctx, width) { //draw the score 
-    ctx.fillStyle = 'white';
-    ctx.font = '24px Arial';
-    ctx.textAlign = 'center';
+    update() {
+        const now = performance.now();
+        this.time_left = Math.max(0, this.time_left - Math.min(now - this.last_tick, 100));
+        this.last_tick = now;
+    }
 
-    const names = window.playerNames || {
-    player1: 'Red',
-    player2: 'Blue'
-    };
+    drawit(ctx, text, cx, cy, max_width, size) {
+        ctx.font = size + 'px Digital';
+        ctx.fillStyle = this.ghost;
+        ctx.fillText(text.replace(/[0-9]/g, '8'), cx, cy, max_width);
+        ctx.fillStyle = this.color;
+        ctx.fillText(text, cx, cy, max_width);
+    }
 
-    ctx.fillText(`${names.player1}: ${this.red_scores}`, width / 2 - 100, 35); //Types the score
-    ctx.fillText(`${names.player2}: ${this.blue_scores}`, width / 2 + 100, 35);
+    drawit(ctx, width) {
+        if (this.image.ready) {
+            ctx.drawImage(this.image, this.x, this.y, this.width, this.height);
+        }
+
+        const pad = n => String(Math.min(n, 99)).padStart(2, '0');
+        const total = Math.ceil(this.time_left / 1000);
+        const minutes = String(Math.floor(total / 60)).padStart(2, '0');
+        const seconds = String(total % 60).padStart(2, '0');
+
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        this.drawit(ctx, pad(this.red_scores), 39.3, 35, 66, 40);       // aligning the left side points
+        this.drawit(ctx, pad(this.blue_scores), 200.7, 35, 66, 40);     // aligning the right side points
+        this.drawit(ctx, minutes + ':' + seconds, 120, 13.5, 66, 17);   // aligning the time
+
+        // names beside the scoreboard
+        const names = window.playerNames || { player1: 'Red', player2: 'Blue' };
+        ctx.font = '28px Arial';
+        ctx.fillStyle = 'white';
+        ctx.shadowColor = 'black';
+        ctx.shadowBlur = 4;
+        ctx.textAlign = 'right';
+        ctx.fillText(names.player1, -16, 35);
+        ctx.textAlign = 'left';
+        ctx.fillText(names.player2, this.width + 16, 35);
+        ctx.restore();
     }
 }
 
@@ -368,14 +415,14 @@ class Game { //Main class of the game that brings other classes together.
     constructor(width, height, ctx) {  //Takes canvas size and the context 2D method
         this.width = width;
         this.height = height;
-        this.ctx = ctx;  
-        this.controller = new Controller(this); //Calls the controller class
-        this.rink = new Rink(); //Calls the rink class
-        this.score = new Score(); //Calls the score class
-        this.leftcar = new Car(this, 180, 335, 'images/left_car.png', 0, wasd) //Left car object
-        this.rightcar = new Car(this, 844, 335, 'images/right_car.png', Math.PI, arrows)//Right car object
-        this.puck = new Puck(this, 512, 335, 10, 'images/puck.png') //Calls puck class
-        this.cars = [this.leftcar, this.rightcar]; //list to both cars
+        this.ctx = ctx;
+        this.controller = new Controller(this);
+        this.rink = new Rink();
+        this.score = new Score(this);
+        this.leftcar = new Car(this, 180, 335, 'images/left_car.png', 0, wasd)
+        this.rightcar = new Car(this, 844, 335, 'images/right_car.png', Math.PI, arrows)
+        this.puck = new Puck(this, 512, 335, 10, 'images/puck.png')
+        this.cars = [this.leftcar, this.rightcar];
         
     }
 
@@ -489,7 +536,11 @@ class Game { //Main class of the game that brings other classes together.
     if(goal === 'left') this.score.addBlueGoal(); //if crossed red net, then goal takes value left
     else if(goal === 'right') this.score.addRedGoal();
 
-    if(goal) this.reset(); //If goal is not Null then the cars and puck position
+
+
+    // 9. Draw screenboard
+    this.score.update();    //??
+    this.score.drawit(this.ctx, this.width);
     }
     
 }
