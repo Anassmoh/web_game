@@ -398,14 +398,14 @@ class Score {
 
         // names beside the scoreboard
         const names = window.playerNames || { player1: 'Red', player2: 'Blue' };
-        ctx.font = '28px Arial';
+        ctx.font = '48px Arial';
         ctx.fillStyle = 'white';
         ctx.shadowColor = 'black';
         ctx.shadowBlur = 4;
         ctx.textAlign = 'right';
-        ctx.fillText(names.player1, -16, 35);
+        ctx.fillText(names.player1, -40, 35);
         ctx.textAlign = 'left';
-        ctx.fillText(names.player2, this.width + 16, 35);
+        ctx.fillText(names.player2, this.width + 40, 35);
         ctx.restore();
     }
 }
@@ -535,7 +535,8 @@ class Game { //Main class of the game that brings other classes together.
 
     if(goal === 'left') this.score.addBlueGoal(); //if crossed red net, then goal takes value left
     else if(goal === 'right') this.score.addRedGoal();
-
+    if(goal) this.reset(); //If goal is not Null then the cars and puck position
+    
 
 
     // 9. Draw screenboard
