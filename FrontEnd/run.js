@@ -378,7 +378,7 @@ class Score {
         ctx.fillText(text, cx, cy, max_width);
     }
 
-    drawit(ctx, width) {
+    drawScore(ctx, width) {
         if (this.image.ready) {
             ctx.drawImage(this.image, this.x, this.y, this.width, this.height);
         }
@@ -398,14 +398,14 @@ class Score {
 
         // names beside the scoreboard
         const names = window.playerNames || { player1: 'Red', player2: 'Blue' };
-        ctx.font = '28px Arial';
+        ctx.font = '48px Arial';
         ctx.fillStyle = 'white';
         ctx.shadowColor = 'black';
         ctx.shadowBlur = 4;
         ctx.textAlign = 'right';
-        ctx.fillText(names.player1, -16, 35);
+        ctx.fillText(names.player1, -40, 35);
         ctx.textAlign = 'left';
-        ctx.fillText(names.player2, this.width + 16, 35);
+        ctx.fillText(names.player2, this.width + 40, 35);
         ctx.restore();
     }
 }
@@ -528,19 +528,20 @@ class Game { //Main class of the game that brings other classes together.
     this.rightcar.drawit(this.ctx); //Draws right car 
     this.puck.drawit(this.ctx); //Draws puck
     this.rink.drawArena(this.ctx); //Draws this late stage for walls to cover cars (3Deffect)
-    this.score.drawit(this.ctx, this.width); //Draws screenboard
+    this.score.drawScore(this.ctx, this.width); //Draws screenboard
 
     
     const goal = this.rink.checkGoal(this.puck); //Checks if puck crossed the goal line
 
     if(goal === 'left') this.score.addBlueGoal(); //if crossed red net, then goal takes value left
     else if(goal === 'right') this.score.addRedGoal();
-
+    if(goal) this.reset(); //If goal is not Null then the cars and puck position
+    
 
 
     // 9. Draw screenboard
     this.score.update();    //??
-    this.score.drawit(this.ctx, this.width);
+    this.score.drawScore(this.ctx, this.width);
     }
     
 }
