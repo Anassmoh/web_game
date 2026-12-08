@@ -1,1 +1,20 @@
-{}
+{
+    "tashif": {
+        "played": 1,
+        "won": 1,
+        "lost": 0,
+        "draw": 0
+    },
+    "anas": {
+        "played": 1,
+        "won": 0,
+        "lost": 1,
+        "draw": 0
+    },
+    "hamid": {
+        "played": 7,
+        "won": 3,
+        "lost": 4,
+        "draw": 0
+    }
+}
