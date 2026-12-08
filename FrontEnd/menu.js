@@ -54,8 +54,8 @@ document.getElementById('beginButton').addEventListener('click', () => {
 
     // Save player names
     window.playerNames = {
-        player1: player1 || 'Player 1',
-        player2: player2 || 'Player 2'
+        player1: player1 || 'Red',
+        player2: player2 || 'Blue'
     };
 
     console.log('Players:', window.playerNames);
