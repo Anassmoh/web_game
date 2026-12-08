@@ -15,6 +15,9 @@ class Leaderboard:
     def register_player(self, name):
         data = self.load_leaderboard()
 
+        if name.strip().lower() in ("red", "blue"):
+            return data
+
         if name not in data:
             data[name] = {
                 "played": 0,
@@ -30,20 +33,26 @@ class Leaderboard:
         self.register_player(name_2)
 
         data = self.load_leaderboard()
-        data[name_1]["played"] += 1
-        data[name_2]["played"] += 1
 
-        if score_1 > score_2:
-            data[name_1]["won"] += 1
-            data[name_2]["lost"] += 1
+        players = [
+            (name_1, score_1, score_2),
+            (name_2, score_2, score_1)
+        ]
 
-        elif score_1 < score_2:
-            data[name_2]["won"] += 1
-            data[name_1]["lost"] += 1
+        for name, score, opponent_score in players:
+            if name.strip().lower() in ("red", "blue"):
+                continue
 
-        else:
-            data[name_1]["draw"] += 1
-            data[name_2]["draw"] += 1
+            data[name]["played"] += 1
+
+            if score > opponent_score:
+                data[name]["won"] += 1
+
+            elif score < opponent_score:
+                data[name]["lost"] += 1
+
+            else:
+                data[name]["draw"] += 1
 
         self.save_leaderboard(data)
         return data

@@ -1,8 +1,10 @@
 from flask import Flask, jsonify, request
 from score import Score
 from leaderboard import Leaderboard
+from flask_cors import CORS
 
 app = Flask(__name__)
+CORS(app)
 score = Score("scores.json")
 leaderboard = Leaderboard("leaderboard.json")
 

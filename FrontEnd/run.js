@@ -329,6 +329,7 @@ class Score {
     constructor(game) {
         this.red_scores = 0;
         this.blue_scores = 0;
+        this.winner = null;
 
         this.width = 240;
         this.height = 70;
@@ -342,14 +343,45 @@ class Score {
 
         this.color = '#EB2028';                // color of the lit fonts
         this.ghost = 'rgba(235, 32, 40, 0.12)'; // color unlit portions of the fonts
+
+        this.gameFinished = false;
+        this.scoreQueue = Promise.resolve();
+
     }
 
     addRedGoal() {
-        this.red_scores++; //adds 1 to red (leftcar)
+        this.scoreQueue = this.scoreQueue.then(
+            () => this.updateScore("player_1")
+        );
     }
 
     addBlueGoal() {
-        this.blue_scores++; //adds 1 to blue (righttcar)
+        this.scoreQueue = this.scoreQueue.then(
+            () => this.updateScore("player_2")
+        );
+    }
+
+    async updateScore(player){
+        const response = await fetch('http://127.0.0.1:5000/update_score',
+            {method: 'POST',
+            headers: {
+                'Content-Type':'application/json'
+            },
+            body: JSON.stringify({
+                player: player
+            })
+        })
+
+        if(!response.ok){
+            console.log("Failed to update score");
+            return;
+        }
+
+        const data = await response.json();
+        console.log(data)
+
+        this.red_scores = data.player_1.score;
+        this.blue_scores = data.player_2.score;
     }
 
     getScores() { // returns score object
@@ -362,12 +394,42 @@ class Score {
     reset() { //resets score to 0
         this.red_scores = 0;
         this.blue_scores = 0;
+        this.winner = null;
+        this.gameFinished = false;
+        this.time_left = this.match_seconds *1000;
+        this.last_tick = performance.now();
     }
 
     update() {
         const now = performance.now();
         this.time_left = Math.max(0, this.time_left - Math.min(now - this.last_tick, 100));
         this.last_tick = now;
+
+        if(this.time_left === 0 && !this.gameFinished){
+            this.gameFinished = true;
+            this.endGame();
+        }
+    }
+
+    async endGame(){
+        await this.scoreQueue;
+
+        const response = await fetch('http://127.0.0.1:5000/end_game', 
+            {method:'POST'}
+        );
+    
+        if (!response.ok) {
+            console.log("Failed to end the game");
+            return;
+        }
+    
+        const data = await response.json();
+        console.log("Winner:", data.Winner);
+        this.winner = data.Winner;
+
+        setTimeout(() => {
+            window.location.reload();
+        }, 5000);
     }
 
     drawit(ctx, text, cx, cy, max_width, size) {
@@ -407,6 +469,25 @@ class Score {
         ctx.textAlign = 'left';
         ctx.fillText(names.player2, this.width + 40, 35);
         ctx.restore();
+
+        if (this.winner !== null) {
+            ctx.save();
+
+            ctx.fillStyle = "rgba(0, 0, 0, 0.75)";
+            ctx.fillRect(262, 220, 500, 130);
+
+            ctx.fillStyle = "white";
+            ctx.font = "bold 40px Arial";
+            ctx.textAlign = "center";
+
+            const message = this.winner === "Draw"
+                ? "MATCH DRAW"
+                : this.winner + " WINS!";
+
+            ctx.fillText(message, 512, 300);
+
+            ctx.restore();
+}
     }
 }
 
@@ -511,32 +592,32 @@ class Game { //Main class of the game that brings other classes together.
 
     Render() { 
     //Updating first not to skip frames if keys are already pressed 
-    this.leftcar.driveit(); //Draws cars in new positions
-    this.rightcar.driveit();
-    this.puck.moveit();
+    if(!this.score.gameFinished){
+        this.leftcar.driveit(); //Draws cars in new positions
+        this.rightcar.driveit();
+        this.puck.moveit();
 
-    this.rink.Collision(this.leftcar); //Draws cars in mirrored position after collision
-    this.rink.Collision(this.rightcar);
-    this.rink.Collision(this.puck); //Draws puck in mirrored position after collision
+        this.rink.Collision(this.leftcar); //Draws cars in mirrored position after collision
+        this.rink.Collision(this.rightcar);
+        this.rink.Collision(this.puck); //Draws puck in mirrored position after collision
 
-    this.carCollision(); //Draws cars fter collision with the other car
-    this.puckCollision(); //Draws puck after being hit by cars
-
+        this.carCollision(); //Draws cars fter collision with the other car
+        this.puckCollision(); //Draws puck after being hit by cars
+    }
     //Draws the objects in initial position
     this.rink.drawit(this.ctx); //Draws the rink
     this.leftcar.drawit(this.ctx); //Draws left car 
     this.rightcar.drawit(this.ctx); //Draws right car 
     this.puck.drawit(this.ctx); //Draws puck
     this.rink.drawArena(this.ctx); //Draws this late stage for walls to cover cars (3Deffect)
-    this.score.drawScore(this.ctx); //Draws screenboard
 
-    
-    const goal = this.rink.checkGoal(this.puck); //Checks if puck crossed the goal line
+    if(!this.score.gameFinished){//check if the game is finished or not
+        const goal = this.rink.checkGoal(this.puck); //Checks if puck crossed the goal line
 
-    if(goal === 'left') this.score.addBlueGoal(); //if crossed red net, then goal takes value left
-    else if(goal === 'right') this.score.addRedGoal();
-    if(goal) this.reset(); //If goal is not Null then the cars and puck position
-    
+        if(goal === 'left') this.score.addBlueGoal(); //if crossed red net, then goal takes value left
+        else if(goal === 'right') this.score.addRedGoal();
+        if(goal) this.reset(); //If goal is not Null then the cars and puck position
+    }    
 
 
     // 9. Draw screenboard

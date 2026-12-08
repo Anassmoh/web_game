@@ -28,8 +28,30 @@ document.getElementById('backButton').addEventListener('click', () => {
 });
 
 // LEADERBOARD
-document.getElementById('leaderboardButton').addEventListener('click', () => {
+document.getElementById('leaderboardButton').addEventListener('click', async() => {
     showScreen(leaderboardScreen);
+
+    const response = await fetch('http://127.0.0.1:5000/leaderboard')
+
+    if(!response.ok){
+        console.log("Failed to load leaderboard");
+        return;
+    }
+
+    const data = await response.json();
+    console.log(data);//checking leaderboard in console
+
+    const leaderboardContent = document.querySelector('.leaderboard-content')
+    leaderboardContent.textContent = "";
+
+    data.forEach((player, index) => {
+        const wins = player[0];
+        const name = player[1];
+
+        const row = document.createElement('p');
+        row.textContent = `${index + 1}.${name} - ${wins} Wins`;
+        leaderboardContent.appendChild(row);
+    });
 });
 
 // BACK FROM LEADERBOARD
@@ -48,7 +70,7 @@ document.getElementById('returnButton').addEventListener('click', () => {
 });
 
 // START MATCH
-document.getElementById('beginButton').addEventListener('click', () => {
+document.getElementById('beginButton').addEventListener('click', async () => {
     const player1 = document.getElementById('player1Name').value.trim();
     const player2 = document.getElementById('player2Name').value.trim();
 
@@ -59,6 +81,25 @@ document.getElementById('beginButton').addEventListener('click', () => {
     };
 
     console.log('Players:', window.playerNames);
+
+    // fetching Start API
+    const response = await fetch('http://127.0.0.1:5000/start_game', 
+        {method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            name_1: window.playerNames.player1,
+            name_2: window.playerNames.player2
+        })
+        });
+        const data = await response.json();
+        if (!response.ok){
+            console.log("Failed to start the game");
+            return;
+        }
+        console.log(data)
+
 
     // Start the game
     window.gameStarted = true;
