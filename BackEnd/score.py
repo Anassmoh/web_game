@@ -30,6 +30,7 @@ class Score:
         data["player_2"]["name"] = name_2
         data["player_1"]["score"] = 0
         data["player_2"]["score"] = 0
+        data["game_finished"] = False
         self.save_scores(data)
 
         return data

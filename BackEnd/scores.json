@@ -6,5 +6,6 @@
     "player_2": {
         "name": "Anas",
         "score": 1
-    }
+    },
+    "game_finished": true
 }
