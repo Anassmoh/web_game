@@ -257,58 +257,58 @@ class Rink { //Autonome as border position depend on the class itself, no need t
         ctx.drawImage(this.arena_image, this.left_line, this.arena_top_line, this.width, this.arena_height);
     }
 
-    mirrorBounce(obj, nx, ny) { //Reflects the positions to negative giving bouncing effect
+    mirrorBounce(obj, nx, ny) { //Reflects the speed to opposite giving bouncing effect
         const mirror_speed = obj.vx * nx + obj.vy * ny;//Calculates speed relative to the relevant line
 
-        if (mirror_speed < 0) {
-            obj.vx -= (1 + obj.bounce) * mirror_speed * nx;
-            obj.vy -= (1 + obj.bounce) * mirror_speed * ny;
+        if (mirror_speed < 0) { //if smaller than 0 => going toward the wall or rink
+            obj.vx -= (1 + obj.bounce) * mirror_speed * nx;  //reflection of vx with a constant bounce value
+            obj.vy -= (1 + obj.bounce) * mirror_speed * ny;  //reflection of vy with a constant bounce value
         }
     }
 
     Collision(obj) {
-    const or = obj.radius;
+    const or = obj.radius; //the radius of car or puck
 
     this.netsCollision(obj);                      
 
     if (obj.x < this.left_line + or)  { obj.x = this.left_line + or;  this.mirrorBounce(obj, 1, 0); } 
-    //obj.x = left it to go over line....
+    //small overlap in (position x is small than radius and wall position) then reflect speed in x axis.
     if (obj.x > this.right_line - or) { obj.x = this.right_line - or; this.mirrorBounce(obj, -1, 0); }
-    //
+    //small overlap in (position x is small than radius and wall position) then reflect speed in -x axis.
     if (obj.y < this.top_line + or)    { obj.y = this.top_line + or;    this.mirrorBounce(obj, 0, 1); }
-    if (obj.y > this.bottom_line - or) { obj.y = this.bottom_line - or; this.mirrorBounce(obj, 0, -1); }
-}
+     //small overlap in (position y is small than radius and wall position) then reflect speed in y axis.
+     if (obj.y > this.bottom_line - or) { obj.y = this.bottom_line - or; this.mirrorBounce(obj, 0, -1); }
+}    //small overlap in (position y is small than radius and wall position) then reflect speed in -y axis.
+
 
     netsCollision(obj) {
-        const or = obj.radius;
+        const or = obj.radius; //the radius of car or puck
 
         for (const s of this.walls) {
             const sx = s.x2 - s.x1;    //Turns each wall cordinates into size 
             const sy = s.y2 - s.y1;    //So top bar becomes 33 long and 0 tall
 
-            const k = Math.max(
-                0,
-                Math.min(
-                    1,
-                    ((obj.x - s.x1) * sx + (obj.y - s.y1) * sy) /
-                    (sx * sx + sy * sy)
-                )
-            );
+            const k = Math.max(0,Math.min(1,((obj.x - s.x1) * sx + (obj.y - s.y1) * sy) /(sx * sx + sy * sy)));
+            /* K is the a value betwen 0 and 1, pick max out of 0 and min(0, x value) 
+            x value is a percentage of how far along the stick the object is touching 0 right start
+            and 1 end left, so 0.5 represents middle of the stick by calculating coordinate wall 
+             X by x object add Y cordinate same way all devided by X**2 + y**2 (also represents unit vector)*/ 
 
-            const qx = s.x1 + k * sx;
+            const qx = s.x1 + k * sx; //These 2 checks the closest spot to the puck center.
             const qy = s.y1 + k * sy;
-            const ox = obj.x - qx;
+
+            const ox = obj.x - qx; // these 2 measure the coordinates from the q spot to th center.
             const oy = obj.y - qy;
-            const dist = Math.hypot(ox, oy);
+            const dist = Math.hypot(ox, oy); //Extact orthogonal distance from object center
 
-            if (dist < or && dist > 0) {
-                const nx = ox / dist;
-                const ny = oy / dist;
+            if (dist < or && dist > 0) { //If the distance is smaller than the object radius
+                const nx = ox / dist;  //The direction away from the wall 
+                const ny = oy / dist; //Same but in Y direction (oposite of the overlap direction)
 
-                obj.x = qx + nx * or;
+                obj.x = qx + nx * or; // undo overlap
                 obj.y = qy + ny * or;
 
-                this.mirrorBounce(obj, nx, ny);
+                this.mirrorBounce(obj, nx, ny); //bounce in a mirroring effect
             }
         }
     }
@@ -325,62 +325,63 @@ class Rink { //Autonome as border position depend on the class itself, no need t
     }
 }
 
-class Score {
-    constructor(game) {
-        this.red_scores = 0;
+class Score { //in relation with game Class, fetches score and winner from Flask
+    constructor(game) { 
+        this.red_scores = 0; //scores
         this.blue_scores = 0;
-        this.winner = null;
+        this.winner = null; 
 
-        this.width = 240;
+        this.width = 240; //scoreboard location
         this.height = 70;
         this.x = (game.width - this.width) / 2;
         this.y = (game.rink.arena_top_line - this.height) / 2;
-        this.image = loadImage(scoreboard);
+        this.image = loadImage(scoreboard); //finction that check image before drawing
 
-        this.match_seconds = 180;   // time for the game
-        this.time_left = this.match_seconds * 1000;
-        this.last_tick = performance.now();
+        this.match_seconds = 180;   // time for the game 3 min
+        this.time_left = this.match_seconds * 1000; //remaning time in ms
+        this.last_tick = performance.now();//Built-in API that runs with precision as a timestamp (ms).
 
         this.color = '#EB2028';                // color of the lit fonts
         this.ghost = 'rgba(235, 32, 40, 0.12)'; // color unlit portions of the fonts
 
         this.gameFinished = false;
-        this.scoreQueue = Promise.resolve();
+        this.scoreQueue = Promise.resolve(); //built-in API object of fulffiled promise assigned to scoreQueur 
+
 
     }
 
-    addRedGoal() {
-        this.scoreQueue = this.scoreQueue.then(
+    addRedGoal() { //adds score, takes the object scoreQueue and makes update after next promise is fulfiled
+        this.scoreQueue = this.scoreQueue.then( //"then" prevents overlapping update requests.
             () => this.updateScore("player_1")
         );
     }
 
-    addBlueGoal() {
-        this.scoreQueue = this.scoreQueue.then(
+    addBlueGoal() {//adds score, takes the object scoreQueue and makes update after next promise is fulfiled
+        this.scoreQueue = this.scoreQueue.then( 
             () => this.updateScore("player_2")
         );
     }
 
     async updateScore(player){
-        const response = await fetch('http://127.0.0.1:5000/update_score',
-            {method: 'POST',
+        const response = await fetch('http://127.0.0.1:5000/update_score', //await the response from the Flask
+            {method: 'POST', //method of the request
             headers: {
-                'Content-Type':'application/json'
+                'Content-Type':'application/json' //type of resource
             },
-            body: JSON.stringify({
+            body: JSON.stringify({  //turns the object into a json string
                 player: player
             })
         })
 
-        if(!response.ok){
+        if(!response.ok){ //handles fetching errors 
             console.log("Failed to update score");
             return;
         }
 
-        const data = await response.json();
-        console.log(data)
+        const data = await response.json(); //await for the json file
+        console.log(data) //?? can be deleted
 
-        this.red_scores = data.player_1.score;
+        this.red_scores = data.player_1.score; //changes values of the proprety
         this.blue_scores = data.player_2.score;
     }
 
@@ -391,69 +392,72 @@ class Score {
         };
     }
 
-    reset() { //resets score to 0
+    reset() { //resets score to 0 as well as other values to initial
         this.red_scores = 0;
         this.blue_scores = 0;
         this.winner = null;
         this.gameFinished = false;
         this.time_left = this.match_seconds *1000;
-        this.last_tick = performance.now();
+        this.last_tick = performance.now(); 
+        //timestamp of how long tab was active (requestAnimationFrame slows down if not)
     }
 
-    update() {
+    update() { //method to 'slow down' timer by taking the value og the last timestamp and remaining time
         const now = performance.now();
-        this.time_left = Math.max(0, this.time_left - Math.min(now - this.last_tick, 100));
-        this.last_tick = now;
+        this.time_left = Math.max(0, this.time_left - Math.min(now - this.last_tick, 100));//timer always > 0
+        this.last_tick = now; //new timestamp
 
-        if(this.time_left === 0 && !this.gameFinished){
+        if(this.time_left === 0 && !this.gameFinished){ //ends the game if not already and timer is 0
             this.gameFinished = true;
-            this.endGame();
+            this.endGame(); //method to  fetch the winner of the game and restart
         }
     }
 
     async endGame(){
-        await this.scoreQueue;
+        await this.scoreQueue; //awwits for the score to update by fulfulling the stored promise
 
         const response = await fetch('http://127.0.0.1:5000/end_game', 
             {method:'POST'}
         );
     
-        if (!response.ok) {
+        if (!response.ok) { //error handler
             console.log("Failed to end the game");
             return;
         }
     
-        const data = await response.json();
-        console.log("Winner:", data.Winner);
-        this.winner = data.Winner;
+        const data = await response.json(); //await for the json file
+        console.log("Winner:", data.Winner); 
+        this.winner = data.Winner; //gives the winner name to the consctructor
 
-        setTimeout(() => {
+        setTimeout(() => { //reloads the current page after 5 sec
             window.location.reload();
         }, 5000);
     }
 
-    drawit(ctx, text, cx, cy, max_width, size) {
-        ctx.font = size + 'px Digital';
-        ctx.fillStyle = this.ghost;
+    drawit(ctx, text, cx, cy, max_width, size) { //Draws the scoreboard
+        ctx.font = size + 'px Digital'; //size but also font family "digital"
+        ctx.fillStyle = this.ghost; //shadow of electronic panel
         ctx.fillText(text.replace(/[0-9]/g, '8'), cx, cy, max_width);
+        //replaces any gloabal matching number 0 to 9 by 8
         ctx.fillStyle = this.color;
         ctx.fillText(text, cx, cy, max_width);
     }
 
-    drawScore(ctx) {
+    drawScore(ctx) { //Draws the score
         if (this.image.ready) {
-            ctx.drawImage(this.image, this.x, this.y, this.width, this.height);
+            ctx.drawImage(this.image, this.x, this.y, this.width, this.height); //draws the img
         }
 
-        const pad = n => String(Math.min(n, 99)).padStart(2, '0');
-        const total = Math.ceil(this.time_left / 1000);
-        const minutes = String(Math.floor(total / 60)).padStart(2, '0');
-        const seconds = String(total % 60).padStart(2, '0');
+        //Limits the score to 99, and turns ms into min and sec
+        const pad = n => String(Math.min(n, 99)).padStart(2, '0'); //alway 2 digit, add 0 to start if 1 digit
+        const total = Math.ceil(this.time_left / 1000); //round UP the secondes from ms
+        const minutes = String(Math.floor(total / 60)).padStart(2, '0'); //Rounds DOWN the minutes from sec
+        const seconds = String(total % 60).padStart(2, '0'); //Rest of the sec, alway 0 on the left if 1 digit
 
-        ctx.save();
-        ctx.translate(this.x, this.y);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        ctx.save(); //remembers current chane including translate and so on ..
+        ctx.translate(this.x, this.y); //translate (crawls) to new origine instead of x 0 y 0 in canvas
+        ctx.textAlign = 'center'; //horizontal alignement
+        ctx.textBaseline = 'middle'; //vertical alignement
         this.drawit(ctx, pad(this.red_scores), 39.3, 35, 66, 40);       // aligning the left side points
         this.drawit(ctx, pad(this.blue_scores), 200.7, 35, 66, 40);     // aligning the right side points
         this.drawit(ctx, minutes + ':' + seconds, 120, 13.5, 66, 17);   // aligning the time
@@ -468,9 +472,9 @@ class Score {
         ctx.fillText(names.player1, -40, 35);
         ctx.textAlign = 'left';
         ctx.fillText(names.player2, this.width + 40, 35);
-        ctx.restore();
+        ctx.restore(); //Goes back to the previous saved '2d' context setting
 
-        if (this.winner !== null) {
+        if (this.winner !== null) { //checks if winner has different value a´than null
             ctx.save();
 
             ctx.fillStyle = "rgba(0, 0, 0, 0.75)";
@@ -480,13 +484,13 @@ class Score {
             ctx.font = "bold 40px Arial";
             ctx.textAlign = "center";
 
-            const message = this.winner === "Draw"
-                ? "MATCH DRAW"
-                : this.winner + " WINS!";
+            const message = this.winner === "Draw"  //checks if this winner is actually 'Draw'
+                ? "MATCH DRAW" //if true 
+                : this.winner + " WINS!"; //else it will anounce the name + wins
 
             ctx.fillText(message, 512, 300);
 
-            ctx.restore();
+            ctx.restore(); //Goes back to the previous saved setting
 }
     }
 }
@@ -525,7 +529,7 @@ class Game { //Main class of the game that brings other classes together.
         const cos_line = distance_x / distance; //Horizontal arrow line, later used to move car in x axis
         const sin_line = distance_y / distance; //Vertical arrow line, later used to move car in y axis
 
-        const overlap = contact_distance - distance; //Negative value when contact, to mimic hoverboards colliding.
+        const overlap = contact_distance - distance; //overlap value, mimic hoverboards colliding.
 
         this.leftcar.x -= cos_line * overlap / 2; //Pushes back to undo overlap 
         this.leftcar.y -= sin_line * overlap / 2; //Minus because cos_line is from rightcar to left
@@ -593,7 +597,7 @@ class Game { //Main class of the game that brings other classes together.
     Render() { 
     //Updating first not to skip frames if keys are already pressed 
     if(!this.score.gameFinished){
-        this.leftcar.driveit(); //Draws cars in new positions
+        this.leftcar.driveit(); //updates cars positions
         this.rightcar.driveit();
         this.puck.moveit();
 
@@ -620,8 +624,7 @@ class Game { //Main class of the game that brings other classes together.
     }    
 
 
-    // 9. Draw screenboard
-    this.score.update();    //??
+    this.score.update();//updates the timer (slow countdown if on diftab) and check if game ended
     this.score.drawScore(this.ctx);
     }
     
@@ -633,6 +636,7 @@ function animate() {
 
     //clears the drawing after each frame, not to leave traces of movement
     ctx.clearRect(0, 0, canvas.width, canvas.height); 
+
     if (window.gameStarted) {
         play.Render();
     }
