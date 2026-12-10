@@ -31,7 +31,7 @@ document.getElementById('backButton').addEventListener('click', () => {
 document.getElementById('leaderboardButton').addEventListener('click', async() => {
     showScreen(leaderboardScreen);
 
-    const response = await fetch('http://127.0.0.1:5000/leaderboard')
+    const response = await fetch('https://web-game-eo1l.onrender.com/leaderboard')
 
     if(!response.ok){
         console.log("Failed to load leaderboard");
