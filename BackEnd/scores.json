@@ -1,10 +1,10 @@
 {
     "player_1": {
-        "name": "Render_test",
+        "name": "Red",
         "score": 0
     },
     "player_2": {
-        "name": "Render_teste2",
+        "name": "Blue",
         "score": 0
     },
     "game_finished": false
