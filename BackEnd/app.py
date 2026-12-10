@@ -4,7 +4,7 @@ from leaderboard import Leaderboard
 from flask_cors import CORS
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, origins=["https://gts-puck-it.onrender.com"])
 score = Score("scores.json")
 leaderboard = Leaderboard("leaderboard.json")
 
