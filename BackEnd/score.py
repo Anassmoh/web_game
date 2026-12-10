@@ -12,7 +12,7 @@ class Score:
     def update_scores(self, player):
         data = self.load_scores()
 
-        try:
+        try: #error handling for "KeyError" type
             data[player]["score"] += 1
         except KeyError:
             return "Invalid Player"
