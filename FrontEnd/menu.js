@@ -83,7 +83,7 @@ document.getElementById('beginButton').addEventListener('click', async () => {
     console.log('Players:', window.playerNames);
 
     // fetching Start API
-    const response = await fetch('http://127.0.0.1:5000/start_game', 
+    const response = await fetch('https://web-game-eo1l.onrender.com/start_game', 
         {method: 'POST',
         headers: {
             'Content-Type': 'application/json'
