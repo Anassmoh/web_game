@@ -93,11 +93,12 @@ document.getElementById('beginButton').addEventListener('click', async () => {
             name_2: window.playerNames.player2
         })
         });
-        const data = await response.json();
         if (!response.ok){
             console.log("Failed to start the game");
             return;
         }
+        const data = await response.json();
+        
         console.log(data)
 
 
