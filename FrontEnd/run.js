@@ -363,7 +363,7 @@ class Score { //in relation with game Class, fetches score and winner from Flask
     }
 
     async updateScore(player){
-        const response = await fetch('http://127.0.0.1:5000/update_score', //await the response from the Flask
+        const response = await fetch('https://web-game-eo1l.onrender.com/update_score', //await the response from the Flask
             {method: 'POST', //method of the request
             headers: {
                 'Content-Type':'application/json' //type of resource
@@ -416,7 +416,7 @@ class Score { //in relation with game Class, fetches score and winner from Flask
     async endGame(){
         await this.scoreQueue; //awwits for the score to update by fulfulling the stored promise
 
-        const response = await fetch('http://127.0.0.1:5000/end_game', 
+        const response = await fetch('https://web-game-eo1l.onrender.com/end_game', 
             {method:'POST'}
         );
     

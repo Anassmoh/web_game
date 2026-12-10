@@ -1,4 +1,4 @@
-'use strict';
+'use strict'; //disables sloppy mode
 
 // Get all screens
 const mainMenu = document.getElementById('mainMenu'); 
