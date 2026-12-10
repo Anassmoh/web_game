@@ -13,7 +13,7 @@ const frames_h = 280; //its Height
 const rink = 'images/rink.png'; // The rink surface
 const arena = 'images/arena.svg'; // The dashers bordering the rink as an overlay. 
 const scoreboard = 'images/Scoreboard.svg'; // The scoreboard image
-const digital_font = new FontFace('Digital', 'url(fonts/DSEG7Classic-Bold.ttf)'); // Digital watch like font for the scoreboard
+const digital_font = new FontFace('Digital', 'url(Fonts/DSEG7Classic-Bold.ttf)'); // Digital watch like font for the scoreboard
 digital_font.load().then(font => document.fonts.add(font)).catch(() => console.error('Could not load the digital font'));
 
 function loadImage(src) { // Verifies that image resources are fetched, and returns the object img
