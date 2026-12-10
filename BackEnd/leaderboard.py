@@ -39,7 +39,7 @@ class Leaderboard:
             (name_2, score_2, score_1)
         ]
 
-        for name, score, opponent_score in players:
+        for name, score, opponent_score in players: #running the for-loop for updating scores, and if it is RED or BLUE the loop skips
             if name.strip().lower() in ("red", "blue"):
                 continue
 
