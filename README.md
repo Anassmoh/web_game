@@ -36,7 +36,7 @@ Sameer:
 
 Tonmoy:
 
-Tashif:
+Tashif: Tashif: Developed the Puck class, implemented puck movement, applied physics, collision detection and puck-to-rink collision handling. Developed the Python Flask backend, including the Score class, player management, real-time score updates, winner determination and leaderboard functionality using JSON file storage. Made APIs for different roles. Integrated the JavaScript frontend with the Python backend using the Fetch API, handled match initialization and result processing, and contributed to game logic, testing, debugging, bug fixing and BackEnd mcode documentation.
 -----------------------------------------------------
 Instructions for running the application
 
