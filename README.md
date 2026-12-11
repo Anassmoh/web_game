@@ -33,6 +33,14 @@ Team members:
 Anass: Javascript structure, controller class, car class, game class, animate, sprites, asscosiating added code, fixing game logic, optimizing code, JS comments, Render publishing, Readme file..
 
 Sameer:
+- Designed and implemented the main menu interface using HTML and CSS.
+- Created the HTML Canvas element for the game.
+- Created the player name input interface for Player 1 and Player 2.
+- Implemented menu navigation and Play Game functionality.
+- Worked on displaying player names in the game.
+- Improved the menu layout, styling, and overall user interface.
+- Tested and fixed issues related to the menu and player selection.
+- Merged frontend changes with the team's main branch.
 
 Tonmoy:
 
