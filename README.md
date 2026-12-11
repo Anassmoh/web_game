@@ -1,1 +1,49 @@
-# web_game
+Game idea and objective
+
+GTS: Puck It
+
+Grand Theft Saucer: Puck It is a two-player arcade ice hockey game for the web browser. Two players share one keyboard and drive saucers on an icy rink, trying to hit the puck.
+
+Try to score more goals than your opponent before the 3-minute timer reaches zero. The player with the most goals wins, and equal scores end in a draw.
+
+The story is about two alien criminals with a long history of stealing saucers are sentenced to community service, cleaning satellite debris out of space. They get a chance to flee and take it. They fly off without knowing where they are going and crash-land in Finland during the hockey season. Now they are fugitives playing ice hockey to pass the time.
+
+----------------------------------------------------
+Main features and functionality
+
+Ice physics: the saucers keep sliding after the keys are released, and steering still works while sliding.
+Collisions: saucers and the puck bounce off the rink walls and the goal nets, and off each other. The puck is lighter than a saucer, so a hit sends it flying.
+3D look: an 8-direction sprite sheet for each saucer, and a wall image drawn last so the walls cover the cars.
+Goals and scoreboard: a digital-style scoreboard with a 3-minute match clock. After a goal, the saucers and the puck return to their starting places.
+Menu screens: main menu, player names, Most Wanted (leaderboard), and an exit screen.
+Server-side scoring: goals are sent to a Flask server, which keeps the score and decides the winner when the time runs out.
+Most Wanted leaderboard: finished matches are stored and ranked by wins.
+Match end: a banner shows the winner (or "MATCH DRAW"), and the page returns to the menu after 5 seconds.
+
+----------------------------------------------------
+Technologies used
+
+Frontend: 	HTML, CSS, JavaScript (classes, async/await, fetch)
+Backend: Python, Flask, Flask-CORS
+Data storage: JSON files (scores.json, leaderboard.json)
+Graphics: HTML Canvas 2D API, PNG and SVG images, sprite sheets
+
+-----------------------------------------------------
+Team members:
+Anass: Javascript structure, controller class, car class, game class, animate, sprites, asscosiating added code, fixing game logic, optimizing code, JS comments, Render publishing, Readme file..
+
+Sameer:
+
+Tonmoy:
+
+Tashif:
+-----------------------------------------------------
+Instructions for running the application
+
+Render link : https://gts-puck-it.onrender.com
+
+Access the link above, choose 'play game' from the main menu, type both your names and start the match.
+Both you and your friend next to you, will use the keyboard, the one sitting on the left used WASD and the one on the right uses arrow keys, top for gas, bottom for brake/reverse right and left as a steering wheel.
+The floor is very slippery so the saucers go easily out of control, once the game starts you have 3 minutes to score as much goals as you can by hitting the puck into your opponent net. 
+The winner is however scores the most when the the timer hits 0. The more you win the more you climp into the mst wanted list (leaderboard). 
+No more rock paper scisor, puck it instead!
