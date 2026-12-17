@@ -31,7 +31,19 @@ Graphics: HTML Canvas 2D API, PNG and SVG images, sprite sheets
 -----------------------------------------------------
 Team members:
 
-Anass: Javascript structure, controller class, car class, game class, animate, sprites, asscosiating added code, fixing game logic, optimizing code, JS comments, Render publishing, Readme file..
+Anass:
+- Designed the JavaScript structure of the game and organized the code into classes.
+- Implemented the Controller class to read the keyboard input of both players.
+- Implemented the Car class: driving, steering, and drawing the car.
+- Implemented the Game class that connects all the other classes.
+- Built the animation loop (animate) that updates and redraws the game every frame.
+- Implemented the car sprites and linked them to the driving direction.
+- Integrated teammates' code into the game by associating the added classes with the Game class.
+- Fixed and improved the game logic.
+- Optimized the code.
+- Wrote comments in the JavaScript code to document it.
+- Published the game on Render.
+- Wrote the README file.
 
 Sameer:
 - Designed and implemented the main menu interface using HTML and CSS.
@@ -46,6 +58,7 @@ Sameer:
 Tonmoy: Mainly worked on the JavaScript on the rink and score-board, made some of te game assets. Defineed the pitch to play on like borders goalpost among other things. Also made the score-board and timer.
 
 Tashif: Developed the Puck class, implemented puck movement, applied physics, collision detection and puck-to-rink collision handling. Developed the Python Flask backend, including the Score class, player management, real-time score updates, winner determination and leaderboard functionality using JSON file storage. Made APIs for different roles. Integrated the JavaScript frontend with the Python backend using the Fetch API, handled match initialization and result processing, and contributed to game logic, testing, debugging, bug fixing and BackEnd mcode documentation.
+
 -----------------------------------------------------
 Instructions for running the application
 
