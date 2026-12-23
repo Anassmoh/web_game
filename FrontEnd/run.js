@@ -51,6 +51,7 @@ class Controller {    // Adds the name the value of pressed key in the key objec
         window.addEventListener('keyup', e => {  // finds the name of the event, released key
             this.game.key[e.key.toLowerCase()] = false; // And changes its value to "false"
         });
+        console.log(this.game.key)
     }
 }
 
